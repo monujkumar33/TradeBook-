@@ -3016,12 +3016,134 @@
   <datalist id="itemsDatalist"></datalist>
   <div class="toast-container" id="toastContainer"></div>
 
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
     (function() {
       const STORAGE_KEY = 'tradebook_offline_v1';
       const AUTH_KEY = 'tradebook_auth_v1';
       const SESSION_KEY = 'tradebook_session_v1';
       const BIZ_KEY = 'tradebook_business_v1';
+
+      // TRADEBOOK CLOUD: separate table from Smart Accounting in the same Supabase project.
+      // The publishable key is safe for browser use; database access is protected by RLS.
+      const SUPABASE_URL = 'https://gouqhbfvuekxjbnbqvse.supabase.co';
+      const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_5P3U81xxN6KKZkyHOIu0ZA_jUo35rWg';
+      const CLOUD_TABLE = 'tb_workspaces';
+      const supabaseClient = (window.supabase && window.supabase.createClient)
+        ? window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY)
+        : null;
+      let cloudUser = null;
+      let cloudReady = false;
+      let cloudSaveTimer = null;
+      let cloudBusy = false;
+      let cloudLastSaved = '—';
+
+      function setCloudStatus(message, isError) {
+        const el = document.getElementById('dataConnState');
+        if (el) el.textContent = message;
+        const side = document.getElementById('sidebarSyncText');
+        if (side) side.textContent = message;
+        const pill = document.getElementById('onlineStatusText');
+        if (pill) pill.textContent = message;
+        if (isError) console.error('[TradeBook cloud]', message);
+      }
+
+      async function loadCloudWorkspace() {
+        if (!supabaseClient || !cloudUser) return false;
+        setCloudStatus('Connecting to TradeBook cloud…');
+        const { data, error } = await supabaseClient
+          .from(CLOUD_TABLE).select('data, updated_at')
+          .eq('user_id', cloudUser.id).maybeSingle();
+        if (error) {
+          setCloudStatus('Cloud setup required: ' + error.message, true);
+          return false;
+        }
+        if (data && data.data && typeof data.data === 'object') {
+          const d = data.data;
+          state = {
+            items: Array.isArray(d.items) ? d.items : [],
+            parties: Array.isArray(d.parties) ? d.parties : [],
+            purchases: Array.isArray(d.purchases) ? d.purchases : [],
+            sales: Array.isArray(d.sales) ? d.sales : [],
+            payments: Array.isArray(d.payments) ? d.payments : [],
+            receives: Array.isArray(d.receives) ? d.receives : [],
+            meta: d.meta || { lastSaved: nowLabel(), offlinePending: 0 }
+          };
+          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
+          cloudLastSaved = data.updated_at || '—';
+          renderAll();
+          setCloudStatus('Cloud synced • ' + new Date(data.updated_at).toLocaleString());
+          return true;
+        }
+        // First login: explicitly ask before copying browser-local records into this cloud account.
+        const hasLocalRecords = (state.parties && state.parties.length) || (state.items && state.items.length) ||
+          (state.purchases && state.purchases.length) || (state.sales && state.sales.length) ||
+          (state.payments && state.payments.length) || (state.receives && state.receives.length);
+        let migrateLocal = false;
+        if (hasLocalRecords) {
+          migrateLocal = window.confirm('No TradeBook cloud backup exists for this account. Upload the records currently saved in THIS browser to this account? Choose Cancel if these records belong to another user.');
+        }
+        if (!migrateLocal) {
+          state = { items: [], parties: [], purchases: [], sales: [], payments: [], receives: [], meta: { lastSaved: nowLabel(), offlinePending: 0 } };
+          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
+        }
+        cloudReady = true;
+        await saveCloudWorkspace(false);
+        toast(migrateLocal ? 'Existing browser records uploaded to TradeBook cloud.' : 'New empty TradeBook cloud workspace created.', 'success');
+        return true;
+      }
+
+      async function saveCloudWorkspace(showToast) {
+        if (!supabaseClient || !cloudUser || !cloudReady || cloudBusy || !navigator.onLine) return;
+        cloudBusy = true;
+        try {
+          const payload = {
+            user_id: cloudUser.id,
+            data: {
+              items: state.items || [], parties: state.parties || [],
+              purchases: state.purchases || [], sales: state.sales || [],
+              payments: state.payments || [], receives: state.receives || [],
+              meta: state.meta || {}
+            },
+            updated_at: new Date().toISOString()
+          };
+          const { error } = await supabaseClient.from(CLOUD_TABLE).upsert(payload, { onConflict: 'user_id' });
+          if (error) throw error;
+          cloudLastSaved = payload.updated_at;
+          setCloudStatus('Cloud synced • ' + new Date(payload.updated_at).toLocaleTimeString());
+          if (showToast) toast('TradeBook data synchronized to cloud.', 'success');
+        } catch (err) {
+          setCloudStatus('Cloud save failed: ' + (err.message || err), true);
+          if (showToast) toast('Cloud save failed. Your local copy is still saved.', 'error');
+        } finally { cloudBusy = false; }
+      }
+
+      function queueCloudSave() {
+        if (!cloudReady || !cloudUser) return;
+        clearTimeout(cloudSaveTimer);
+        cloudSaveTimer = setTimeout(() => saveCloudWorkspace(false), 900);
+      }
+
+      async function requireCloudSession(email, password, mode) {
+        if (!supabaseClient) throw new Error('Supabase library did not load. Check your internet connection.');
+        if (mode === 'signup') {
+          const { data, error } = await supabaseClient.auth.signUp({ email, password });
+          if (error) throw error;
+          if (!data.session) throw new Error('Registration submitted. Check your email to confirm the account, then sign in.');
+          cloudUser = data.user;
+        } else {
+          const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+          if (error) throw error;
+          cloudUser = data.user;
+        }
+        if (!cloudUser) throw new Error('Cloud authentication did not return a user.');
+        cloudReady = false;
+        await loadCloudWorkspace();
+        cloudReady = true;
+        if (!state.meta) state.meta = {};
+        renderAll();
+      }
+
 
       const EYE_SVG = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>';
       const EYE_OFF_SVG = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/></svg>';
@@ -3448,6 +3570,7 @@
         }
         try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          queueCloudSave();
         } catch (e) {
           if (!silent) toast('Storage full — please download a backup.', 'error');
         }
@@ -3521,7 +3644,7 @@
           if (online) {
             pill.classList.remove('offline');
             txt.textContent = 'Online';
-            sb.textContent = 'Online • Saved locally';
+            sb.textContent = cloudUser ? 'Online • Cloud sync enabled' : 'Online • Local only';
           } else {
             pill.classList.add('offline');
             txt.textContent = 'Offline' + (pending ? ' (' + pending + ')' : '');
@@ -5400,45 +5523,26 @@
         btn.addEventListener('click', () => switchAuthTab(btn.getAttribute('data-auth-tab')));
       });
 
-      document.getElementById('loginForm').addEventListener('submit', e => {
+      document.getElementById('loginForm').addEventListener('submit', async e => {
         e.preventDefault();
         const id = document.getElementById('loginId').value.trim().toLowerCase();
         const pw = document.getElementById('loginPassword').value;
-        const pwHash = hashText(pw);
-        const matchAdmin = (id === auth.username.toLowerCase() || id === auth.email.toLowerCase()) && pwHash === auth.passwordHash;
-        if (matchAdmin) {
+        const email = id.includes('@') ? id : (id === auth.username.toLowerCase() ? auth.email : '');
+        if (!email || !email.includes('@')) { showAuthError('For cloud sign-in, enter your registered email address.'); return; }
+        try {
+          await requireCloudSession(email, pw, 'signin');
           showAuthError('');
-          saveSession(document.getElementById('loginRemember').checked, 'admin', 'admin');
+          saveSession(document.getElementById('loginRemember').checked, 'admin', cloudUser.id);
           isSignedIn = true;
           document.getElementById('authScreen').classList.remove('open');
           document.getElementById('loginPassword').value = '';
           lastActivityTs = Date.now();
-          toast('Welcome back, Admin (' + (auth.displayName || auth.username) + ')!', 'success');
+          toast('Signed in. TradeBook cloud data loaded.', 'success');
           renderAll();
-          return;
-        }
-        const sub = ensureSubUsers().find(u => (id === u.username.toLowerCase() || id === u.email.toLowerCase()) && pwHash === u.passwordHash);
-        if (sub) {
-          if (sub.active === false) {
-            showAuthError('This sub-user account is disabled by Admin.');
-            return;
-          }
-          showAuthError('');
-          saveSession(document.getElementById('loginRemember').checked, 'sub', sub.id);
-          isSignedIn = true;
-          document.getElementById('authScreen').classList.remove('open');
-          document.getElementById('loginPassword').value = '';
-          lastActivityTs = Date.now();
-          const firstAllowed = ['dashboard','purchase','sale','parties','payment','receive','stock','tax','reports','data'].find(m => hasModulePerm(m)) || 'dashboard';
-          switchView(firstAllowed);
-          toast('Signed in as Sub-User: ' + (sub.displayName || sub.username), 'success');
-          return;
-        }
-        showAuthError('Invalid email/username or password.');
-        return;
+        } catch (err) { showAuthError(err.message || 'Cloud sign-in failed.'); }
       });
 
-      document.getElementById('registerForm').addEventListener('submit', e => {
+      document.getElementById('registerForm').addEventListener('submit', async e => {
         e.preventDefault();
         const displayName = document.getElementById('regName').value.trim();
         const username = document.getElementById('regUsername').value.trim();
@@ -5451,6 +5555,9 @@
         if (pw !== pw2) { showAuthError('Passwords do not match.'); return; }
         if (pin && !/^\d{4,6}$/.test(pin)) { showAuthError('App Lock PIN must be 4 to 6 digits.'); return; }
         const code = String(Math.floor(100000 + Math.random() * 900000));
+        try {
+          await requireCloudSession(email, pw, 'signup');
+        } catch (err) { showAuthError(err.message || 'Cloud registration failed.'); return; }
         saveAuth({
           username,
           email,
@@ -5528,6 +5635,8 @@
       });
 
       function doSignOut() {
+        if (supabaseClient) supabaseClient.auth.signOut().catch(err => console.error(err));
+        cloudUser = null; cloudReady = false;
         saveSession(false);
         isLocked = false;
         document.getElementById('lockScreen').classList.remove('open');
@@ -6143,16 +6252,26 @@
       renderAll();
 
       // Check initial session / App Lock state
-      isSignedIn = loadSession();
-      if (isSignedIn) {
-        document.getElementById('authScreen').classList.remove('open');
-        if (auth.lockEnabled) openLockScreen();
+      isSignedIn = false;
+      document.getElementById('authScreen').classList.add('open');
+      if (supabaseClient) {
+        supabaseClient.auth.getSession().then(async ({ data, error }) => {
+          if (error || !data.session) { setCloudStatus('Sign in to enable cloud sync'); return; }
+          cloudUser = data.session.user;
+          await loadCloudWorkspace();
+          cloudReady = true;
+          isSignedIn = true;
+          saveSession(true, 'admin', cloudUser.id);
+          document.getElementById('authScreen').classList.remove('open');
+          renderAll();
+        }).catch(err => setCloudStatus('Cloud connection error: ' + err.message, true));
+        supabaseClient.auth.onAuthStateChange((_event, session) => {
+          if (!session) { cloudUser = null; cloudReady = false; }
+        });
       } else {
-        document.getElementById('authScreen').classList.add('open');
+        setCloudStatus('Supabase SDK unavailable — local data only', true);
       }
     })();
   </script>
 </body>
 </html>
-gouqhbfvuekxjbnbqvse
-sb_publishable_5P3U81xxN6KKZkyHOIu0ZA_jUo35rWg
