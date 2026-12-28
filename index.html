@@ -8,7 +8,6 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="TRADEBOOK" />
   <title>TRADEBOOK by Monuj Kumar — Purchase, Sale, Ledger & Stock Manager</title>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
       --bg: #f1f5f9;
@@ -1340,8 +1339,8 @@
       <div class="auth-panel active" id="auth-login">
         <form id="loginForm">
           <div class="field mb-12">
-            <label for="loginId">Registered Email ID</label>
-            <input type="email" id="loginId" class="input" placeholder="you@example.com" autocomplete="username" required />
+            <label for="loginId">Email ID or Username</label>
+            <input type="text" id="loginId" class="input" placeholder="e.g. admin or you@example.com" autocomplete="username" required />
           </div>
           <div class="field mb-8">
             <label for="loginPassword">Password</label>
@@ -1359,7 +1358,7 @@
           <button type="submit" class="btn btn-primary btn-block">Sign In</button>
         </form>
         <div class="demo-hint" id="demoHintBox">
-          Sign in with your TradeBook email and password. Your TradeBook records are stored separately from Smart Accounting.
+          <strong>Default login:</strong> Username <code>admin</code> or Email <code>admin@tradebook.local</code> • Password: <code>admin123</code> • Recovery Code: <code>123456</code>
         </div>
       </div>
 
@@ -1384,7 +1383,7 @@
             <div class="field">
               <label for="regPassword">Password</label>
               <div class="pw-wrap">
-                <input type="password" id="regPassword" class="input" placeholder="At least 6 characters" minlength="6" required />
+                <input type="password" id="regPassword" class="input" placeholder="Min 4 chars" minlength="4" required />
                 <button type="button" class="pw-toggle" data-toggle-pw="regPassword" aria-label="Show or hide password"></button>
               </div>
             </div>
@@ -1396,11 +1395,26 @@
               </div>
             </div>
           </div>
-          <div class="field mb-12">
-            <label for="regPin">App Lock PIN (optional, 4–6 digits)</label>
-            <div class="pw-wrap">
-              <input type="password" id="regPin" class="input" inputmode="numeric" maxlength="6" placeholder="Create an App Lock PIN" />
-              <button type="button" class="pw-toggle" data-toggle-pw="regPin" aria-label="Show or hide PIN"></button>
+          <div class="field mb-8">
+            <label for="regQuestion">Security Question (for password recovery)</label>
+            <select id="regQuestion" class="select">
+              <option value="What is your birthplace city?">What is your birthplace city?</option>
+              <option value="What is your favorite book or movie?">What is your favorite book or movie?</option>
+              <option value="What was your first school name?">What was your first school name?</option>
+              <option value="What is your pet's name?">What is your pet's name?</option>
+            </select>
+          </div>
+          <div class="form-grid-2 mb-12">
+            <div class="field">
+              <label for="regAnswer">Security Answer</label>
+              <input type="text" id="regAnswer" class="input" placeholder="Your secret answer" required />
+            </div>
+            <div class="field">
+              <label for="regPin">App Lock PIN (optional)</label>
+              <div class="pw-wrap">
+                <input type="password" id="regPin" class="input" inputmode="numeric" maxlength="6" placeholder="4-6 digits" />
+                <button type="button" class="pw-toggle" data-toggle-pw="regPin" aria-label="Show or hide PIN"></button>
+              </div>
             </div>
           </div>
           <button type="submit" class="btn btn-primary btn-block">Create Account & Continue</button>
@@ -1411,31 +1425,41 @@
       <div class="auth-panel" id="auth-recover">
         <form id="recoverStep1Form">
           <div class="field mb-12">
-            <label for="recId">Enter Registered Email ID</label>
-            <input type="email" id="recId" class="input" placeholder="you@example.com" required />
+            <label for="recId">Enter Registered Email ID or Username</label>
+            <input type="text" id="recId" class="input" placeholder="Email or username" required />
           </div>
           <button type="submit" class="btn btn-outline btn-block">Find Account</button>
         </form>
 
         <form id="recoverStep2Form" style="display:none; margin-top:12px;">
-          <div class="helper-hint mb-8">Open the password reset link sent to your email before setting a new password here.</div>
+          <div class="balance-callout mb-8">
+            <span>Account: <strong id="recFoundUser">—</strong></span>
+          </div>
+          <div class="field mb-8">
+            <label id="recQuestionLabel">Security Question</label>
+            <input type="text" id="recAnswer" class="input" placeholder="Answer OR leave blank if using code" />
+          </div>
+          <div class="field mb-8">
+            <label for="recCode">OR 6-Digit Recovery Code</label>
+            <input type="text" id="recCode" class="input" inputmode="numeric" maxlength="6" placeholder="e.g. 123456" />
+          </div>
           <div class="form-grid-2 mb-12">
             <div class="field">
               <label for="recNewPw">New Password</label>
               <div class="pw-wrap">
-                <input type="password" id="recNewPw" class="input" minlength="6" placeholder="New password" required />
+                <input type="password" id="recNewPw" class="input" minlength="4" placeholder="New password" required />
                 <button type="button" class="pw-toggle" data-toggle-pw="recNewPw" aria-label="Show or hide password"></button>
               </div>
             </div>
             <div class="field">
               <label for="recNewPw2">Confirm New Password</label>
               <div class="pw-wrap">
-                <input type="password" id="recNewPw2" class="input" minlength="6" placeholder="Confirm" required />
+                <input type="password" id="recNewPw2" class="input" minlength="4" placeholder="Confirm" required />
                 <button type="button" class="pw-toggle" data-toggle-pw="recNewPw2" aria-label="Show or hide password"></button>
               </div>
             </div>
           </div>
-          <button type="submit" class="btn btn-primary btn-block">Set New Password</button>
+          <button type="submit" class="btn btn-primary btn-block">Reset Password</button>
         </form>
       </div>
     </div>
@@ -1448,11 +1472,11 @@
         <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
       </div>
       <h2 style="margin:0 0 4px; font-size:20px;">App Locked</h2>
-      <div class="muted mb-12" id="lockUserLabel">Enter your App Lock PIN to unlock</div>
+      <div class="muted mb-12" id="lockUserLabel">Enter PIN or Password to unlock</div>
       <div class="auth-error" id="lockError" style="text-align:left;"></div>
       <form id="unlockForm" style="text-align:left;">
         <div class="field mb-12">
-          <label for="unlockSecret">App Lock PIN</label>
+          <label for="unlockSecret">App Lock PIN or Account Password</label>
           <div class="pw-wrap">
             <input type="password" id="unlockSecret" class="input" placeholder="Enter PIN or password" required />
             <button type="button" class="pw-toggle" data-toggle-pw="unlockSecret" aria-label="Show or hide"></button>
@@ -1532,7 +1556,7 @@
         <div class="sidebar-user">
           <div style="min-width:0;">
             <div class="sidebar-user-name" id="sidebarUserName">admin</div>
-            <div style="font-size:10px; color:#94a3b8;" id="sidebarUserEmail">—</div>
+            <div style="font-size:10px; color:#94a3b8;" id="sidebarUserEmail">admin@tradebook.local</div>
           </div>
           <button type="button" class="btn btn-outline btn-sm" id="sidebarLockBtn" style="padding:4px 7px; min-height:28px; background:rgba(255,255,255,0.1); border-color:rgba(255,255,255,0.15); color:#fff;" title="Lock App">Lock</button>
         </div>
@@ -1541,7 +1565,7 @@
           <span>Sign Out</span>
         </button>
         <div style="margin-top:6px;">Date format: <strong>dd/mm/yyyy</strong></div>
-        <div id="sidebarSyncText" style="margin-top:2px;">Cloud sync status appears here after sign in</div>
+        <div id="sidebarSyncText" style="margin-top:2px;">Saved locally on device</div>
       </div>
     </aside>
 
@@ -2553,7 +2577,7 @@
                   </div>
                 </div>
                 <div class="field mb-8">
-                  <label for="accCurPw">Current Password (verify account changes)</label>
+                  <label for="accCurPw">Current Password (required to update)</label>
                   <div class="pw-wrap">
                     <input type="password" id="accCurPw" class="input" placeholder="Enter current password" required />
                     <button type="button" class="pw-toggle" data-toggle-pw="accCurPw" aria-label="Show or hide password"></button>
@@ -2563,14 +2587,14 @@
                   <div class="field">
                     <label for="accNewPw">New Password (optional)</label>
                     <div class="pw-wrap">
-                      <input type="password" id="accNewPw" class="input" minlength="6" placeholder="Leave blank to keep" />
+                      <input type="password" id="accNewPw" class="input" minlength="4" placeholder="Leave blank to keep" />
                       <button type="button" class="pw-toggle" data-toggle-pw="accNewPw" aria-label="Show or hide password"></button>
                     </div>
                   </div>
                   <div class="field">
                     <label for="accNewPw2">Confirm New Password</label>
                     <div class="pw-wrap">
-                      <input type="password" id="accNewPw2" class="input" minlength="6" placeholder="Confirm new password" />
+                      <input type="password" id="accNewPw2" class="input" minlength="4" placeholder="Confirm new password" />
                       <button type="button" class="pw-toggle" data-toggle-pw="accNewPw2" aria-label="Show or hide password"></button>
                     </div>
                   </div>
@@ -2583,9 +2607,11 @@
           <div class="grid-2">
             <div class="card">
               <div class="card-header">
-                <h2 class="card-title">Password Recovery</h2>
+                <h2 class="card-title">Password Recovery Code & Question</h2>
               </div>
-              <div class="helper-hint">TradeBook uses Supabase email recovery. Use the Recover tab on the sign-in screen to request a secure password reset link.</div>
+              <div class="recovery-code-box mb-8" id="displayRecoveryCode">123456</div>
+              <div class="helper-hint mb-12">Keep this 6-digit recovery code safe. You can use it offline on the Recover tab if you ever forget your password.</div>
+              <button type="button" class="btn btn-outline btn-sm" id="regenCodeBtn">Generate New Recovery Code</button>
             </div>
 
             <div class="card">
@@ -2654,11 +2680,11 @@
               </div>
               <div>
                 <div class="fw-700 mb-8">iPhone (Safari)</div>
-                <div class="muted">Open in Safari, tap <strong>Share</strong>, and choose <strong>Add to Home Screen</strong>. Works offline with local storage; syncs to your TradeBook cloud account when online.</div>
+                <div class="muted">Open in Safari, tap <strong>Share</strong>, and choose <strong>Add to Home Screen</strong>. Works completely offline after loading.</div>
               </div>
               <div>
                 <div class="fw-700 mb-8">Desktop (Chrome/Edge)</div>
-                <div class="muted">Open your hosted TradeBook website and sign in on each device to load the same cloud workspace. Keep regular JSON backups too.</div>
+                <div class="muted">Bookmark this HTML file or save it locally. Use Excel, PDF, or JSON backup to move records between devices.</div>
               </div>
             </div>
           </div>
@@ -2990,112 +3016,134 @@
   <datalist id="itemsDatalist"></datalist>
   <div class="toast-container" id="toastContainer"></div>
 
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
     (function() {
       const STORAGE_KEY = 'tradebook_offline_v1';
       const AUTH_KEY = 'tradebook_auth_v1';
       const SESSION_KEY = 'tradebook_session_v1';
       const BIZ_KEY = 'tradebook_business_v1';
-      const SUPABASE_URL = 'https://jofxttcnlnskdqbovughs.supabase.co';
-      const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImpvZnR4dGNubHNrZHFib3Z1Z2hzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcwMzgxNjQsImV4cCI6MjExMjYxNDE2NH0.xzwgd4hcR-5FQ3IKKogFKFNTkyMFrMh6eoH9cYS9cd8';
-      if (!window.supabase || !window.supabase.createClient) {
-        console.error('Supabase client library did not load. Check internet connection or CDN availability.');
-      }
-      const supabaseClient = window.supabase && window.supabase.createClient
-        ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } })
+
+      // TRADEBOOK CLOUD: separate table from Smart Accounting in the same Supabase project.
+      // The publishable key is safe for browser use; database access is protected by RLS.
+      const SUPABASE_URL = 'https://gouqhbfvuekxjbnbqvse.supabase.co';
+      const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_5P3U81xxN6KKZkyHOIu0ZA_jUo35rWg';
+      const CLOUD_TABLE = 'tb_workspaces';
+      const supabaseClient = (window.supabase && window.supabase.createClient)
+        ? window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY)
         : null;
       let cloudUser = null;
-      let cloudSyncTimer = null;
-      let cloudSyncBusy = false;
-      let cloudSyncError = '';
-      let legacyLocalState = null;
-      let legacyLocalBizInfo = null;
-      function userStorageKey() { return cloudUser ? STORAGE_KEY + '_' + cloudUser.id : STORAGE_KEY; }
-      function userAuthKey() { return cloudUser ? AUTH_KEY + '_' + cloudUser.id : AUTH_KEY; }
-      function userBizKey() { return cloudUser ? BIZ_KEY + '_' + cloudUser.id : BIZ_KEY; }
-      function emptyTradeBookState() { return { items: [], parties: [], purchases: [], sales: [], payments: [], receives: [], meta: { lastSaved: nowLabel(), offlinePending: 0 } }; }
-      function normalizeTradeBookState(value) {
-        const v = value && typeof value === 'object' ? value : {};
-        return { businessInfo: v.businessInfo || null, items: Array.isArray(v.items) ? v.items : [], parties: Array.isArray(v.parties) ? v.parties : [], purchases: Array.isArray(v.purchases) ? v.purchases : [], sales: Array.isArray(v.sales) ? v.sales : [], payments: Array.isArray(v.payments) ? v.payments : [], receives: Array.isArray(v.receives) ? v.receives : [], meta: Object.assign({ lastSaved: nowLabel(), offlinePending: 0 }, v.meta || {}) };
+      let cloudReady = false;
+      let cloudSaveTimer = null;
+      let cloudBusy = false;
+      let cloudLastSaved = '—';
+
+      function setCloudStatus(message, isError) {
+        const el = document.getElementById('dataConnState');
+        if (el) el.textContent = message;
+        const side = document.getElementById('sidebarSyncText');
+        if (side) side.textContent = message;
+        const pill = document.getElementById('onlineStatusText');
+        if (pill) pill.textContent = message;
+        if (isError) console.error('[TradeBook cloud]', message);
       }
-      function scheduleCloudSync() {
-        if (!cloudUser || !supabaseClient || !navigator.onLine) { updateSyncLabels(); return; }
-        clearTimeout(cloudSyncTimer);
-        cloudSyncTimer = setTimeout(async () => {
-          if (!cloudUser || cloudSyncBusy) return;
-          cloudSyncBusy = true; cloudSyncError = ''; updateSyncLabels();
-          const uid = cloudUser.id;
-          const payload = { user_id: uid, data: state, updated_at: new Date().toISOString() };
-          const { error } = await supabaseClient.from('tb_workspaces').upsert(payload, { onConflict: 'user_id' });
-          cloudSyncBusy = false;
-          if (error) { cloudSyncError = error.message || 'Cloud save failed'; if (state.meta) state.meta.offlinePending = (state.meta.offlinePending || 0) + 1; }
-          else if (cloudUser && cloudUser.id === uid) { if (state.meta) state.meta.offlinePending = 0; try { localStorage.setItem(userStorageKey(), JSON.stringify(state)); } catch(e) {} }
-          updateSyncLabels();
-        }, 900);
-      }
-      async function loadCloudWorkspace(user) {
-        if (!supabaseClient) throw new Error('Supabase client is unavailable. Check your internet connection.');
-        cloudUser = user;
-        const { data, error } = await supabaseClient.from('tb_workspaces').select('data').eq('user_id', user.id).maybeSingle();
+
+      async function loadCloudWorkspace() {
+        if (!supabaseClient || !cloudUser) return false;
+        setCloudStatus('Connecting to TradeBook cloud…');
+        const { data, error } = await supabaseClient
+          .from(CLOUD_TABLE).select('data, updated_at')
+          .eq('user_id', cloudUser.id).maybeSingle();
         if (error) {
-          if (!navigator.onLine) {
-            try { const cached = localStorage.getItem(userStorageKey()); if (cached) { state = normalizeTradeBookState(JSON.parse(cached)); updateSyncLabels(); return; } } catch(e) {}
-          }
-          throw error;
+          setCloudStatus('Cloud setup required: ' + error.message, true);
+          return false;
         }
-        if (data && data.data) {
-          state = normalizeTradeBookState(data.data);
-          if (state.businessInfo) { bizInfo = { ...defaultBizInfo(), ...state.businessInfo }; try { localStorage.setItem(userBizKey(), JSON.stringify(bizInfo)); } catch(e) {} updateBizSummaryUI(); }
-          else { bizInfo = loadBizInfo(); }
-          try { localStorage.setItem(userStorageKey(), JSON.stringify(state)); } catch(e) {}
-        } else {
-          let seed = emptyTradeBookState();
-          const old = legacyLocalState;
-          const baseline = buildSampleState();
-          const dataKeys = ['items','parties','purchases','sales','payments','receives'];
-          const hasAnyOldRows = old && dataKeys.some(k => Array.isArray(old[k]) && old[k].length > 0);
-          const differsFromDemo = old && dataKeys.some(k => JSON.stringify(old[k] || []) !== JSON.stringify(baseline[k] || []));
-          const hasOldRecords = Boolean(hasAnyOldRows && differsFromDemo);
-          if (hasOldRecords && window.confirm('No TradeBook cloud backup exists for this account. Upload the records currently stored in this browser to this account? Choose Cancel to start with an empty TradeBook.')) seed = normalizeTradeBookState(old);
-          state = seed;
-          state.businessInfo = defaultBizInfo();
-          bizInfo = { ...defaultBizInfo(), ...state.businessInfo };
-          try { localStorage.setItem(userBizKey(), JSON.stringify(bizInfo)); } catch(e) {}
-          updateBizSummaryUI();
-          const { error: createError } = await supabaseClient.from('tb_workspaces').upsert({ user_id: user.id, data: state, updated_at: new Date().toISOString() }, { onConflict: 'user_id' });
-          if (createError) throw createError;
-          try { localStorage.setItem(userStorageKey(), JSON.stringify(state)); } catch(e) {}
+        if (data && data.data && typeof data.data === 'object') {
+          const d = data.data;
+          state = {
+            items: Array.isArray(d.items) ? d.items : [],
+            parties: Array.isArray(d.parties) ? d.parties : [],
+            purchases: Array.isArray(d.purchases) ? d.purchases : [],
+            sales: Array.isArray(d.sales) ? d.sales : [],
+            payments: Array.isArray(d.payments) ? d.payments : [],
+            receives: Array.isArray(d.receives) ? d.receives : [],
+            meta: d.meta || { lastSaved: nowLabel(), offlinePending: 0 }
+          };
+          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
+          cloudLastSaved = data.updated_at || '—';
+          renderAll();
+          setCloudStatus('Cloud synced • ' + new Date(data.updated_at).toLocaleString());
+          return true;
         }
-        cloudSyncError = '';
-        updateSyncLabels();
+        // First login: explicitly ask before copying browser-local records into this cloud account.
+        const hasLocalRecords = (state.parties && state.parties.length) || (state.items && state.items.length) ||
+          (state.purchases && state.purchases.length) || (state.sales && state.sales.length) ||
+          (state.payments && state.payments.length) || (state.receives && state.receives.length);
+        let migrateLocal = false;
+        if (hasLocalRecords) {
+          migrateLocal = window.confirm('No TradeBook cloud backup exists for this account. Upload the records currently saved in THIS browser to this account? Choose Cancel if these records belong to another user.');
+        }
+        if (!migrateLocal) {
+          state = { items: [], parties: [], purchases: [], sales: [], payments: [], receives: [], meta: { lastSaved: nowLabel(), offlinePending: 0 } };
+          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
+        }
+        cloudReady = true;
+        await saveCloudWorkspace(false);
+        toast(migrateLocal ? 'Existing browser records uploaded to TradeBook cloud.' : 'New empty TradeBook cloud workspace created.', 'success');
+        return true;
       }
-      async function finishCloudSignIn(user, displayName, username) {
-        cloudUser = user;
-        auth = defaultAuth();
-        try { const savedAuth = localStorage.getItem(userAuthKey()); if (savedAuth) { const parsedAuth = JSON.parse(savedAuth); if (parsedAuth && typeof parsedAuth === 'object') auth = Object.assign({}, auth, parsedAuth); } } catch(e) {}
-        const meta = user.user_metadata || {};
-        auth = Object.assign({}, auth, { username: username || meta.username || (user.email || '').split('@')[0], email: user.email || '', displayName: displayName || meta.display_name || username || (user.email || '').split('@')[0], passwordHash: '', securityAnswerHash: '', recoveryCode: '', isDefault: false, subUsers: Array.isArray(auth.subUsers) ? auth.subUsers : [] });
-        saveAuth(auth);
-        currentSessionRole = 'admin'; currentSessionUserId = user.id;
-        await loadCloudWorkspace(user);
-        legacyLocalState = null; legacyLocalBizInfo = null;
-        saveSession(true, 'admin', user.id); isSignedIn = true; isLocked = false;
-        document.getElementById('authScreen').classList.remove('open');
-        document.getElementById('loginPassword').value = '';
-        renderAll(); updateSyncLabels();
-      }
-      async function initializeCloudAuth() {
-        if (!supabaseClient) { showAuthError('Cannot load Supabase. Check your internet connection and refresh.'); document.getElementById('authScreen').classList.add('open'); return; }
+
+      async function saveCloudWorkspace(showToast) {
+        if (!supabaseClient || !cloudUser || !cloudReady || cloudBusy || !navigator.onLine) return;
+        cloudBusy = true;
         try {
-          const { data, error } = await supabaseClient.auth.getSession();
+          const payload = {
+            user_id: cloudUser.id,
+            data: {
+              items: state.items || [], parties: state.parties || [],
+              purchases: state.purchases || [], sales: state.sales || [],
+              payments: state.payments || [], receives: state.receives || [],
+              meta: state.meta || {}
+            },
+            updated_at: new Date().toISOString()
+          };
+          const { error } = await supabaseClient.from(CLOUD_TABLE).upsert(payload, { onConflict: 'user_id' });
           if (error) throw error;
-          if (data.session && data.session.user) { await finishCloudSignIn(data.session.user); }
-          else { cloudUser = null; isSignedIn = false; document.getElementById('authScreen').classList.add('open'); updateSyncLabels(); }
-        } catch (err) { cloudUser = null; isSignedIn = false; document.getElementById('authScreen').classList.add('open'); showAuthError(err.message || 'Unable to check your TradeBook session.'); }
-        supabaseClient.auth.onAuthStateChange((event, session) => {
-          if (event === 'SIGNED_OUT') { cloudUser = null; isSignedIn = false; updateSyncLabels(); }
-        });
+          cloudLastSaved = payload.updated_at;
+          setCloudStatus('Cloud synced • ' + new Date(payload.updated_at).toLocaleTimeString());
+          if (showToast) toast('TradeBook data synchronized to cloud.', 'success');
+        } catch (err) {
+          setCloudStatus('Cloud save failed: ' + (err.message || err), true);
+          if (showToast) toast('Cloud save failed. Your local copy is still saved.', 'error');
+        } finally { cloudBusy = false; }
       }
+
+      function queueCloudSave() {
+        if (!cloudReady || !cloudUser) return;
+        clearTimeout(cloudSaveTimer);
+        cloudSaveTimer = setTimeout(() => saveCloudWorkspace(false), 900);
+      }
+
+      async function requireCloudSession(email, password, mode) {
+        if (!supabaseClient) throw new Error('Supabase library did not load. Check your internet connection.');
+        if (mode === 'signup') {
+          const { data, error } = await supabaseClient.auth.signUp({ email, password });
+          if (error) throw error;
+          if (!data.session) throw new Error('Registration submitted. Check your email to confirm the account, then sign in.');
+          cloudUser = data.user;
+        } else {
+          const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+          if (error) throw error;
+          cloudUser = data.user;
+        }
+        if (!cloudUser) throw new Error('Cloud authentication did not return a user.');
+        cloudReady = false;
+        await loadCloudWorkspace();
+        cloudReady = true;
+        if (!state.meta) state.meta = {};
+        renderAll();
+      }
+
 
       const EYE_SVG = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>';
       const EYE_OFF_SVG = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/></svg>';
@@ -3216,13 +3264,13 @@
       // ---------- Auth, Recovery & App Lock State ----------
       function defaultAuth() {
         return {
-          username: 'owner',
-          email: '',
+          username: 'admin',
+          email: 'admin@tradebook.local',
           displayName: 'Admin',
-          passwordHash: '',
+          passwordHash: hashText('admin123'),
           securityQuestion: 'What is your birthplace city?',
           securityAnswerHash: hashText('guwahati'),
-          recoveryCode: '',
+          recoveryCode: '123456',
           lockEnabled: false,
           lockPinHash: '',
           lockTimeoutMin: 0,
@@ -3242,7 +3290,7 @@
 
       function loadAuth() {
         try {
-          const raw = localStorage.getItem(userAuthKey());
+          const raw = localStorage.getItem(AUTH_KEY);
           if (raw) {
             const parsed = JSON.parse(raw);
             if (parsed && parsed.username && parsed.passwordHash) return parsed;
@@ -3255,7 +3303,7 @@
 
       function saveAuth(next) {
         if (next) auth = next;
-        try { localStorage.setItem(userAuthKey(), JSON.stringify(auth)); } catch (e) {}
+        try { localStorage.setItem(AUTH_KEY, JSON.stringify(auth)); } catch (e) {}
         updateAuthUI();
       }
 
@@ -3342,7 +3390,7 @@
           btn.style.display = hasModulePerm(v) ? '' : 'none';
         });
         const subCard = document.getElementById('subUsersAdminCard');
-        if (subCard) subCard.style.display = 'none'; // Sub-user sign-in requires a separate Supabase Auth membership workflow; hidden until implemented.
+        if (subCard) subCard.style.display = isAdmin() ? '' : 'none';
         const clearBtn = document.getElementById('clearAllBtn');
         const sampleBtn = document.getElementById('loadSampleBtn');
         const addItemBtnEl = document.getElementById('addItemBtn'); if (addItemBtnEl) addItemBtnEl.style.display = hasActionPerm('add') ? '' : 'none';
@@ -3485,7 +3533,6 @@
       // ---------- Data State ----------
       let state = { items: [], parties: [], purchases: [], sales: [], payments: [], receives: [], meta: { lastSaved: nowLabel(), offlinePending: 0 } };
       state = loadState();
-      legacyLocalState = JSON.parse(JSON.stringify(state));
       let currentView = 'dashboard';
       let currentPartyTab = 'Customer';
       let currentReportTab = 'purchase';
@@ -3493,11 +3540,19 @@
 
       function loadState() {
         try {
-          const raw = localStorage.getItem(userStorageKey());
+          const raw = localStorage.getItem(STORAGE_KEY);
           if (raw) {
             const parsed = JSON.parse(raw);
             if (parsed && Array.isArray(parsed.parties)) {
-              return normalizeTradeBookState(parsed);
+              return {
+                items: Array.isArray(parsed.items) ? parsed.items : [],
+                parties: parsed.parties || [],
+                purchases: parsed.purchases || [],
+                sales: parsed.sales || [],
+                payments: parsed.payments || [],
+                receives: parsed.receives || [],
+                meta: parsed.meta || { lastSaved: nowLabel(), offlinePending: 0 }
+              };
             }
           }
         } catch (e) {}
@@ -3514,12 +3569,12 @@
           state.meta.offlinePending = (state.meta.offlinePending || 0) + 1;
         }
         try {
-          localStorage.setItem(userStorageKey(), JSON.stringify(state));
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          queueCloudSave();
         } catch (e) {
           if (!silent) toast('Storage full — please download a backup.', 'error');
         }
         updateSyncLabels();
-        if (cloudUser) scheduleCloudSync();
       }
 
       function renderSubUsersTable() {
@@ -3588,8 +3643,8 @@
         if (pill && txt && sb) {
           if (online) {
             pill.classList.remove('offline');
-            txt.textContent = cloudUser ? (cloudSyncBusy ? 'Syncing' : (cloudSyncError ? 'Sync error' : 'Cloud')) : 'Online';
-            sb.textContent = cloudUser ? (cloudSyncBusy ? 'Cloud sync • Saving…' : (cloudSyncError ? 'Cloud sync error' : 'Cloud sync enabled')) : 'Online • Local only';
+            txt.textContent = 'Online';
+            sb.textContent = cloudUser ? 'Online • Cloud sync enabled' : 'Online • Local only';
           } else {
             pill.classList.add('offline');
             txt.textContent = 'Offline' + (pending ? ' (' + pending + ')' : '');
@@ -3600,14 +3655,19 @@
         const conn = document.getElementById('dataConnState');
         const offC = document.getElementById('dataOfflineCount');
         const last = document.getElementById('dataLastSaved');
-        if (conn) conn.textContent = cloudUser ? (cloudSyncError ? 'Cloud error: ' + cloudSyncError : (online ? (cloudSyncBusy ? 'Cloud sync in progress' : 'Cloud sync connected') : 'Offline (changes saved locally)')) : (online ? 'Online (Local only; not cloud synced)' : 'Offline (Local Storage Active)');
+        if (conn) conn.textContent = online ? 'Online (Ready)' : 'Offline (Local Storage Active)';
         if (offC) offC.textContent = String(pending);
         if (last) last.textContent = (state.meta && state.meta.lastSaved) || '—';
       }
 
       window.addEventListener('online', () => {
-        if (cloudUser) { scheduleCloudSync(); toast('Connection restored — syncing TradeBook changes.', 'info'); }
-        else updateSyncLabels();
+        if (state.meta && state.meta.offlinePending > 0) {
+          state.meta.offlinePending = 0;
+          saveState(state, true);
+          toast('Back online — offline entries are saved and up to date.', 'success');
+        } else {
+          updateSyncLabels();
+        }
       });
       window.addEventListener('offline', () => {
         updateSyncLabels();
@@ -5065,7 +5125,7 @@
 
       function loadBizInfo() {
         try {
-          const raw = localStorage.getItem(userBizKey());
+          const raw = localStorage.getItem(BIZ_KEY);
           if (raw) {
             const p = JSON.parse(raw);
             if (p && p.name) return { ...defaultBizInfo(), ...p };
@@ -5074,12 +5134,10 @@
         return defaultBizInfo();
       }
       bizInfo = loadBizInfo();
-      legacyLocalBizInfo = { ...bizInfo };
 
       function saveBizInfo(next) {
         bizInfo = { ...defaultBizInfo(), ...next };
-        try { localStorage.setItem(userBizKey(), JSON.stringify(bizInfo)); } catch (e) {}
-        if (cloudUser) { state.businessInfo = bizInfo; scheduleCloudSync(); }
+        try { localStorage.setItem(BIZ_KEY, JSON.stringify(bizInfo)); } catch (e) {}
         updateBizSummaryUI();
       }
 
@@ -5467,66 +5525,105 @@
 
       document.getElementById('loginForm').addEventListener('submit', async e => {
         e.preventDefault();
-        if (!supabaseClient) { showAuthError('Supabase is not available. Check your internet connection and refresh.'); return; }
-        const email = document.getElementById('loginId').value.trim().toLowerCase();
-        const password = document.getElementById('loginPassword').value;
-        if (!email.includes('@')) { showAuthError('Please sign in with your registered email address. Usernames are not supported for cloud sign-in.'); return; }
-        showAuthError('Signing in…');
-        const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
-        if (error) { showAuthError(error.message || 'Sign in failed.'); return; }
-        try { await finishCloudSignIn(data.user, data.user.user_metadata && data.user.user_metadata.display_name, data.user.user_metadata && data.user.user_metadata.username); toast('Signed in and connected to TradeBook cloud.', 'success'); }
-        catch (err) { await supabaseClient.auth.signOut(); cloudUser = null; showAuthError('Signed in, but TradeBook data could not be loaded: ' + (err.message || 'Unknown error')); }
+        const id = document.getElementById('loginId').value.trim().toLowerCase();
+        const pw = document.getElementById('loginPassword').value;
+        const email = id.includes('@') ? id : (id === auth.username.toLowerCase() ? auth.email : '');
+        if (!email || !email.includes('@')) { showAuthError('For cloud sign-in, enter your registered email address.'); return; }
+        try {
+          await requireCloudSession(email, pw, 'signin');
+          showAuthError('');
+          saveSession(document.getElementById('loginRemember').checked, 'admin', cloudUser.id);
+          isSignedIn = true;
+          document.getElementById('authScreen').classList.remove('open');
+          document.getElementById('loginPassword').value = '';
+          lastActivityTs = Date.now();
+          toast('Signed in. TradeBook cloud data loaded.', 'success');
+          renderAll();
+        } catch (err) { showAuthError(err.message || 'Cloud sign-in failed.'); }
       });
 
       document.getElementById('registerForm').addEventListener('submit', async e => {
         e.preventDefault();
-        if (!supabaseClient) { showAuthError('Supabase is not available. Check your internet connection and refresh.'); return; }
         const displayName = document.getElementById('regName').value.trim();
         const username = document.getElementById('regUsername').value.trim();
-        const email = document.getElementById('regEmail').value.trim().toLowerCase();
+        const email = document.getElementById('regEmail').value.trim();
         const pw = document.getElementById('regPassword').value;
         const pw2 = document.getElementById('regPassword2').value;
+        const q = document.getElementById('regQuestion').value;
+        const ans = document.getElementById('regAnswer').value.trim().toLowerCase();
         const pin = document.getElementById('regPin').value.trim();
-        if (pin && !/^\d{4,6}$/.test(pin)) { showAuthError('App Lock PIN must be 4 to 6 digits.'); return; }
         if (pw !== pw2) { showAuthError('Passwords do not match.'); return; }
-        if (pw.length < 6) { showAuthError('Password must contain at least 6 characters.'); return; }
-        showAuthError('Creating your secure TradeBook account…');
-        const { data, error } = await supabaseClient.auth.signUp({ email, password: pw, options: { data: { display_name: displayName || username, username } } });
-        if (error) { showAuthError(error.message || 'Registration failed.'); return; }
-        if (!data.session || !data.user) { showAuthError('Registration submitted. Check your email and confirm your address, then return here to sign in.'); return; }
-        try { await finishCloudSignIn(data.user, displayName, username); if (pin) { auth.lockEnabled = true; auth.lockPinHash = hashText(pin); auth.lockTimeoutMin = 15; saveAuth(auth); } toast('TradeBook account created and cloud connected.', 'success'); }
-        catch (err) { showAuthError('Account created, but the TradeBook workspace could not be prepared: ' + (err.message || 'Unknown error')); }
+        if (pin && !/^\d{4,6}$/.test(pin)) { showAuthError('App Lock PIN must be 4 to 6 digits.'); return; }
+        const code = String(Math.floor(100000 + Math.random() * 900000));
+        try {
+          await requireCloudSession(email, pw, 'signup');
+        } catch (err) { showAuthError(err.message || 'Cloud registration failed.'); return; }
+        saveAuth({
+          username,
+          email,
+          displayName: displayName || username,
+          passwordHash: hashText(pw),
+          securityQuestion: q,
+          securityAnswerHash: hashText(ans),
+          recoveryCode: code,
+          lockEnabled: Boolean(pin),
+          lockPinHash: pin ? hashText(pin) : '',
+          lockTimeoutMin: pin ? 15 : 0,
+          isDefault: false
+        });
+        showAuthError('');
+        saveSession(true);
+        isSignedIn = true;
+        document.getElementById('authScreen').classList.remove('open');
+        toast('Account created! Recovery Code: ' + code + ' (saved in Security settings).', 'success');
+        renderAll();
       });
 
-      document.getElementById('recoverStep1Form').addEventListener('submit', async e => {
+      document.getElementById('recoverStep1Form').addEventListener('submit', e => {
         e.preventDefault();
-        const email = document.getElementById('recId').value.trim().toLowerCase();
-        if (!email.includes('@')) { showAuthError('Enter the email address registered with TradeBook.'); return; }
-        const { error } = await supabaseClient.auth.resetPasswordForEmail(email, { redirectTo: window.location.href.split('#')[0] });
-        if (error) { showAuthError(error.message || 'Could not send password reset email.'); return; }
-        showAuthError('Password reset email sent. Open the email link on this device, then sign in again.');
+        const id = document.getElementById('recId').value.trim().toLowerCase();
+        if (id !== auth.username.toLowerCase() && id !== auth.email.toLowerCase()) {
+          showAuthError('No local account matches that email ID or username.');
+          return;
+        }
+        showAuthError('');
+        recoveryTargetFound = true;
+        document.getElementById('recFoundUser').textContent = auth.username + ' (' + auth.email + ')';
+        document.getElementById('recQuestionLabel').textContent = auth.securityQuestion || 'Security Question';
+        document.getElementById('recoverStep2Form').style.display = 'block';
       });
-      document.getElementById('recoverStep2Form').addEventListener('submit', async e => {
+
+      document.getElementById('recoverStep2Form').addEventListener('submit', e => {
         e.preventDefault();
+        if (!recoveryTargetFound) return;
+        const ans = document.getElementById('recAnswer').value.trim().toLowerCase();
+        const code = document.getElementById('recCode').value.trim();
         const npw = document.getElementById('recNewPw').value;
         const npw2 = document.getElementById('recNewPw2').value;
-        if (npw.length < 6 || npw !== npw2) { showAuthError('Enter matching passwords with at least 6 characters.'); return; }
-        const { error } = await supabaseClient.auth.updateUser({ password: npw });
-        if (error) { showAuthError(error.message || 'Password update failed. Open the reset email link first.'); return; }
-        showAuthError('Password updated. You can now sign in with your new password.');
+        if (npw !== npw2) { showAuthError('New passwords do not match.'); return; }
+        const okAns = ans && hashText(ans) === auth.securityAnswerHash;
+        const okCode = code && code === auth.recoveryCode;
+        if (!okAns && !okCode) {
+          showAuthError('Incorrect security answer or recovery code.');
+          return;
+        }
+        auth.passwordHash = hashText(npw);
+        auth.isDefault = false;
+        saveAuth(auth);
+        showAuthError('');
+        document.getElementById('recoverStep2Form').style.display = 'none';
+        document.getElementById('recoverStep1Form').reset();
         document.getElementById('recoverStep2Form').reset();
+        recoveryTargetFound = false;
         switchAuthTab('login');
+        toast('Password reset successfully. Please sign in.', 'success');
       });
-      if (window.location.hash && window.location.hash.includes('type=recovery')) {
-        document.getElementById('recoverStep2Form').style.display = 'block';
-        switchAuthTab('recover');
-      }
 
       document.getElementById('unlockForm').addEventListener('submit', e => {
         e.preventDefault();
         const secret = document.getElementById('unlockSecret').value;
         const h = hashText(secret);
-        const ok = Boolean(auth.lockPinHash && h === auth.lockPinHash);
+        const ok = h === auth.passwordHash || (auth.lockPinHash && h === auth.lockPinHash);
         const err = document.getElementById('lockError');
         if (!ok) {
           err.textContent = 'Incorrect PIN or password.';
@@ -5537,10 +5634,10 @@
         unlockApp();
       });
 
-      async function doSignOut() {
+      function doSignOut() {
+        if (supabaseClient) supabaseClient.auth.signOut().catch(err => console.error(err));
+        cloudUser = null; cloudReady = false;
         saveSession(false);
-        if (supabaseClient) await supabaseClient.auth.signOut();
-        cloudUser = null;
         isLocked = false;
         document.getElementById('lockScreen').classList.remove('open');
         document.getElementById('authScreen').classList.add('open');
@@ -5569,32 +5666,30 @@
         toast('App Lock settings saved.', 'success');
       });
 
-      document.getElementById('changePwForm').addEventListener('submit', async e => {
+      document.getElementById('changePwForm').addEventListener('submit', e => {
         e.preventDefault();
-        if (!cloudUser || !supabaseClient) { toast('Please sign in to your TradeBook cloud account first.', 'error'); return; }
-        const currentPw = document.getElementById('accCurPw').value;
-        const oldEmail = cloudUser.email;
-        const newEmail = document.getElementById('accEmail').value.trim().toLowerCase();
-        const newUsername = document.getElementById('accUsername').value.trim();
+        const cur = document.getElementById('accCurPw').value;
+        if (hashText(cur) !== auth.passwordHash) { toast('Current password is incorrect.', 'error'); return; }
         const npw = document.getElementById('accNewPw').value;
         const npw2 = document.getElementById('accNewPw2').value;
-        if (!currentPw) { toast('Enter your current password to confirm account changes.', 'error'); return; }
-        if (npw && (npw.length < 6 || npw !== npw2)) { toast('New passwords must match and contain at least 6 characters.', 'error'); return; }
-        const { error: verifyError } = await supabaseClient.auth.signInWithPassword({ email: cloudUser.email, password: currentPw });
-        if (verifyError) { toast('Current password is incorrect.', 'error'); return; }
-        const updates = {};
-        if (npw) updates.password = npw;
-        if (newEmail && newEmail !== cloudUser.email) updates.email = newEmail;
-        updates.data = Object.assign({}, cloudUser.user_metadata || {}, { username: newUsername, display_name: auth.displayName || newUsername });
-        const { data, error } = await supabaseClient.auth.updateUser(updates);
-        if (error) { toast(error.message || 'Account update failed.', 'error'); return; }
-        if (newUsername) auth.username = newUsername;
-        if (data && data.user) { cloudUser = data.user; auth.email = data.user.email || cloudUser.email; }
+        if (npw && npw !== npw2) { toast('New passwords do not match.', 'error'); return; }
+        auth.username = document.getElementById('accUsername').value.trim() || auth.username;
+        auth.email = document.getElementById('accEmail').value.trim() || auth.email;
+        if (npw) auth.passwordHash = hashText(npw);
+        auth.isDefault = false;
         saveAuth(auth);
         document.getElementById('accCurPw').value = '';
         document.getElementById('accNewPw').value = '';
         document.getElementById('accNewPw2').value = '';
-        toast(newEmail && newEmail !== oldEmail ? 'Account updated. Check your email to confirm the email change.' : 'Account updated successfully.', 'success');
+        toast('Account updated successfully.', 'success');
+      });
+
+      document.getElementById('regenCodeBtn').addEventListener('click', () => {
+        askConfirm('Generate New Recovery Code', 'Your old recovery code will stop working. Enter your password to continue.', () => {
+          auth.recoveryCode = String(Math.floor(100000 + Math.random() * 900000));
+          saveAuth(auth);
+          toast('New recovery code generated.', 'success');
+        }, true);
       });
 
       // ---------- Entry Forms ----------
@@ -6156,10 +6251,26 @@
       resetReceiveForm();
       renderAll();
 
-      // Restore only a verified Supabase session. Local demo credentials are not accepted.
-      initializeCloudAuth().then(() => {
-        if (isSignedIn && auth.lockEnabled) openLockScreen();
-      });
+      // Check initial session / App Lock state
+      isSignedIn = false;
+      document.getElementById('authScreen').classList.add('open');
+      if (supabaseClient) {
+        supabaseClient.auth.getSession().then(async ({ data, error }) => {
+          if (error || !data.session) { setCloudStatus('Sign in to enable cloud sync'); return; }
+          cloudUser = data.session.user;
+          await loadCloudWorkspace();
+          cloudReady = true;
+          isSignedIn = true;
+          saveSession(true, 'admin', cloudUser.id);
+          document.getElementById('authScreen').classList.remove('open');
+          renderAll();
+        }).catch(err => setCloudStatus('Cloud connection error: ' + err.message, true));
+        supabaseClient.auth.onAuthStateChange((_event, session) => {
+          if (!session) { cloudUser = null; cloudReady = false; }
+        });
+      } else {
+        setCloudStatus('Supabase SDK unavailable — local data only', true);
+      }
     })();
   </script>
 </body>
