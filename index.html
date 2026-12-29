@@ -1010,76 +1010,6 @@
       to { opacity: 1; transform: translateY(0); }
     }
 
-    /* App Footer with APK Download */
-    .app-footer {
-      margin-top: auto;
-      padding: 16px 20px;
-      border-top: 1px solid var(--border);
-      background: var(--surface);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
-      font-size: 12.5px;
-      color: var(--text-muted);
-    }
-    .app-footer-left {
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-    }
-    .app-footer-brand {
-      font-weight: 700;
-      color: var(--text);
-    }
-    .app-footer-right {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-    .apk-download-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      padding: 8px 14px;
-      border-radius: var(--radius-sm);
-      background: #0f766e;
-      color: #fff;
-      font-weight: 700;
-      font-size: 13px;
-      border: none;
-      cursor: pointer;
-      text-decoration: none;
-      transition: background 0.15s, transform 0.08s;
-      min-height: 38px;
-      white-space: nowrap;
-    }
-    .apk-download-btn:hover { background: #0d9488; }
-    .apk-download-btn:active { transform: scale(0.98); }
-    .apk-sub-badge {
-      font-size: 10px;
-      font-weight: 700;
-      padding: 1px 6px;
-      border-radius: 999px;
-      background: rgba(255,255,255,0.2);
-      color: #fff;
-      letter-spacing: 0.03em;
-    }
-    @media (max-width: 899px) {
-      .app-footer {
-        padding: 14px 12px calc(78px + env(safe-area-inset-bottom));
-        flex-direction: column;
-        align-items: flex-start;
-      }
-      .app-footer-right { width: 100%; }
-      .apk-download-btn { width: 100%; justify-content: center; }
-    }
-    @media print {
-      .app-footer { display: none !important; }
-    }
-
     /* Mobile Bottom Nav */
     .bottom-nav {
       display: none;
@@ -1178,99 +1108,10 @@
       gap: 4px;
     }
 
-    /* Responsive utility KPI grid variants (replace inline styles that block media queries) */
-    .kpi-grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .kpi-grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-    .kpi-grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-
-    .status-pill.syncing {
-      background: #e0f2fe;
-      border-color: #7dd3fc;
-      color: #0369a1;
-    }
-    .status-pill.syncing .status-dot {
-      background: #0284c7;
-      animation: tbPulse 1s ease-in-out infinite;
-    }
-    .status-pill.error {
-      background: #ffe4e6;
-      border-color: #fda4af;
-      color: #be123c;
-    }
-    .status-pill.error .status-dot { background: #e11d48; }
-    .status-pill.local {
-      background: #f1f5f9;
-      border-color: #cbd5e1;
-      color: #475569;
-    }
-    .status-pill.local .status-dot { background: #64748b; }
-    @keyframes tbPulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
-
-    .sync-btn-spin svg { animation: tbSpin 0.9s linear infinite; }
-    @keyframes tbSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
-
-    .table-wrap { -webkit-overflow-scrolling: touch; }
-    .table-wrap th { position: sticky; top: 0; z-index: 2; }
-
-    .sql-snippet {
-      background: #0f172a;
-      color: #e2e8f0;
-      padding: 12px;
-      border-radius: 8px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 11.5px;
-      line-height: 1.5;
-      overflow-x: auto;
-      white-space: pre;
-      margin: 8px 0 0;
-    }
-
-    .sync-status-grid {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 10px;
-      margin-bottom: 12px;
-    }
-    .sync-stat {
-      padding: 10px 12px;
-      border-radius: var(--radius-sm);
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-    }
-    .sync-stat-label { font-size: 11px; color: var(--text-soft); font-weight: 600; }
-    .sync-stat-value { font-size: 13px; font-weight: 700; color: var(--text); margin-top: 2px; word-break: break-word; }
-
-    .demo-local-divider {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      margin: 14px 0 10px;
-      font-size: 11px;
-      color: var(--text-soft);
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-    }
-    .demo-local-divider::before, .demo-local-divider::after {
-      content: "";
-      flex: 1;
-      height: 1px;
-      background: var(--border);
-    }
-
-    .content { max-width: 1320px; }
-
-    .status-pill-text {
-      max-width: 170px;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-
     /* Responsive Breakpoints */
     @media (max-width: 1024px) {
-      .kpi-grid, .kpi-grid-3, .kpi-grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .grid-2, .grid-3, .sync-status-grid { grid-template-columns: 1fr; }
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
     }
 
     @media (max-width: 899px) {
@@ -1309,36 +1150,10 @@
       }
     }
 
-    @media (max-width: 640px) {
-      .quick-actions {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 8px;
-      }
-      .quick-actions .btn {
-        width: 100%;
-        padding: 9px 10px;
-        font-size: 12.5px;
-      }
-      .modal-backdrop { padding: 8px; align-items: flex-end; }
-      .modal { max-height: 92vh; border-radius: 16px 16px 10px 10px; }
-      .inv-top { flex-direction: column; }
-      .inv-title { text-align: left; }
-      .inv-meta-grid, .inv-bottom-grid { grid-template-columns: 1fr; }
-      .invoice-sheet { padding: 14px; }
-      .status-pill-text { max-width: 84px; }
-      .filters-bar .field { min-width: 100%; }
-      .card-header { align-items: flex-start; }
-    }
-
     @media (max-width: 480px) {
-      .kpi-grid, .kpi-grid-2, .kpi-grid-3, .kpi-grid-4 { grid-template-columns: 1fr; }
+      .kpi-grid { grid-template-columns: 1fr; }
       .kpi-value { font-size: 19px; }
       .hide-xs { display: none; }
-      .topbar-right { gap: 5px; }
-      .icon-pill-btn { padding: 6px 8px; }
-      .status-pill { padding: 4px 8px; font-size: 11px; }
-      .quick-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
 
     /* Tax Invoice Preview Styling */
@@ -1542,10 +1357,8 @@
           </div>
           <button type="submit" class="btn btn-primary btn-block">Sign In</button>
         </form>
-        <div class="demo-local-divider">or preview without cloud</div>
-        <button type="button" class="btn btn-outline btn-block" id="continueLocalModeBtn">Continue in Local Mode (Offline Demo)</button>
         <div class="demo-hint" id="demoHintBox">
-          <strong>Cloud sync:</strong> Sign in or register with your email & password to sync records across mobile and desktop via Supabase.
+          <strong>Default login:</strong> Username <code>admin</code> or Email <code>admin@tradebook.local</code> • Password: <code>admin123</code> • Recovery Code: <code>123456</code>
         </div>
       </div>
 
@@ -1753,10 +1566,6 @@
         </button>
         <div style="margin-top:6px;">Date format: <strong>dd/mm/yyyy</strong></div>
         <div id="sidebarSyncText" style="margin-top:2px;">Saved locally on device</div>
-        <button type="button" class="nav-btn" id="sidebarApkBtn" style="margin-top:8px; background:rgba(13,148,136,0.22); color:#ccfbf1; border:1px solid rgba(94,234,212,0.25);">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-          <span>Download APK</span>
-        </button>
       </div>
     </aside>
 
@@ -1772,18 +1581,14 @@
           <h1 class="page-title" id="pageTitle">Dashboard</h1>
         </div>
         <div class="topbar-right">
-          <span class="badge badge-receive hide-xs" id="topbarRoleBadge" style="display:none;">Admin</span>
-          <button type="button" class="icon-pill-btn" id="topbarSyncBtn" title="Sync now with Supabase">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
-            <span class="hide-xs">Sync</span>
-          </button>
+          <span class="badge badge-receive" id="topbarRoleBadge" style="display:none;">Admin</span>
           <button type="button" class="icon-pill-btn" id="topbarLockBtn" title="Lock App">
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
             <span class="hide-xs">Lock</span>
           </button>
-          <span class="status-pill" id="onlineStatusPill" title="Connection & cloud sync status">
+          <span class="status-pill" id="onlineStatusPill" title="Connection status">
             <span class="status-dot"></span>
-            <span class="status-pill-text" id="onlineStatusText">Online</span>
+            <span id="onlineStatusText">Online</span>
           </span>
         </div>
       </header>
@@ -1821,7 +1626,7 @@
             </div>
           </div>
 
-          <div class="kpi-grid kpi-grid-3">
+          <div class="kpi-grid" style="grid-template-columns: repeat(3, minmax(0, 1fr));">
             <div class="kpi-card green">
               <div class="kpi-label">Total Sales</div>
               <div class="kpi-value" id="kpiSalesTotal">₹0.00</div>
@@ -2363,7 +2168,7 @@
 
         <!-- PARTIES (CUSTOMER & SUPPLIER GROUP) -->
         <section class="view-section" id="view-parties">
-          <div class="kpi-grid kpi-grid-2">
+          <div class="kpi-grid" style="grid-template-columns: repeat(2, minmax(0, 1fr));">
             <div class="kpi-card green">
               <div class="kpi-label">One-Place Total Customer Balance (All Customers)</div>
               <div class="kpi-value" id="partiesCustTotal">₹0.00</div>
@@ -2405,7 +2210,7 @@
 
         <!-- STOCK SUMMARY -->
         <section class="view-section" id="view-stock">
-          <div class="kpi-grid kpi-grid-3">
+          <div class="kpi-grid" style="grid-template-columns: repeat(3, minmax(0, 1fr));">
             <div class="kpi-card">
               <div class="kpi-label">Total Distinct Items</div>
               <div class="kpi-value" id="stockKpiCount">0</div>
@@ -2467,7 +2272,7 @@
 
         <!-- TAX LEDGER (GST) -->
         <section class="view-section" id="view-tax">
-          <div class="kpi-grid kpi-grid-3">
+          <div class="kpi-grid" style="grid-template-columns: repeat(3, minmax(0, 1fr));">
             <div class="kpi-card amber">
               <div class="kpi-label">Input GST (Purchases)</div>
               <div class="kpi-value" id="taxKpiInput">₹0.00</div>
@@ -2811,53 +2616,20 @@
 
             <div class="card">
               <div class="card-header">
-                <div>
-                  <h2 class="card-title">Supabase Cloud Synchronization</h2>
-                  <div class="card-subtitle">Real-time sync across mobile & desktop</div>
-                </div>
-                <span class="badge badge-local" id="cloudRealtimeBadge">Standby</span>
-              </div>
-              <div class="sync-status-grid">
-                <div class="sync-stat">
-                  <div class="sync-stat-label">Sync Status</div>
-                  <div class="sync-stat-value" id="dataConnState">Not signed in</div>
-                </div>
-                <div class="sync-stat">
-                  <div class="sync-stat-label">Cloud Account</div>
-                  <div class="sync-stat-value" id="dataCloudEmail">—</div>
-                </div>
-                <div class="sync-stat">
-                  <div class="sync-stat-label">Last Cloud Sync</div>
-                  <div class="sync-stat-value" id="dataCloudLastSync">—</div>
-                </div>
+                <h2 class="card-title">Online & Offline Status</h2>
               </div>
               <div class="balance-callout mb-8">
-                <span>Offline Changes Pending:</span>
+                <span>Connection:</span>
+                <strong id="dataConnState">Online</strong>
+              </div>
+              <div class="balance-callout mb-8">
+                <span>Offline Changes Saved:</span>
                 <strong id="dataOfflineCount">0</strong>
               </div>
-              <div class="balance-callout mb-12">
-                <span>Last Local Save:</span>
+              <div class="balance-callout">
+                <span>Last Saved:</span>
                 <strong id="dataLastSaved">—</strong>
               </div>
-              <div style="display:flex; gap:8px; flex-wrap:wrap;">
-                <button type="button" class="btn btn-primary btn-sm" id="cloudPushBtn">Push to Cloud Now</button>
-                <button type="button" class="btn btn-outline btn-sm" id="cloudPullBtn">Pull Latest from Cloud</button>
-                <button type="button" class="btn btn-outline btn-sm" id="cloudOpenAuthBtn">Cloud Sign In</button>
-              </div>
-              <details style="margin-top:12px;">
-                <summary class="helper-hint" style="cursor:pointer; font-weight:600; color:var(--primary);">Supabase table SQL setup (tb_workspaces)</summary>
-                <pre class="sql-snippet">create table if not exists public.tb_workspaces (
-  user_id uuid primary key references auth.users(id) on delete cascade,
-  data jsonb not null default '{}'::jsonb,
-  updated_at timestamptz not null default now()
-);
-alter table public.tb_workspaces enable row level security;
-create policy "Users manage own workspace"
-  on public.tb_workspaces for all
-  using (auth.uid() = user_id)
-  with check (auth.uid() = user_id);
-alter publication supabase_realtime add table public.tb_workspaces;</pre>
-              </details>
             </div>
           </div>
 
@@ -2918,21 +2690,6 @@ alter publication supabase_realtime add table public.tb_workspaces;</pre>
           </div>
         </section>
       </main>
-
-      <footer class="app-footer no-print" id="appFooter">
-        <div class="app-footer-left">
-          <div class="app-footer-brand">TRADEBOOK by Monuj Kumar</div>
-          <div class="helper-hint">Purchase, Sale, Ledger, GST &amp; Stock Manager • Cloud Sync Enabled</div>
-        </div>
-        <div class="app-footer-right">
-          <button type="button" class="btn btn-outline btn-sm" id="footerInstallPwaBtn" style="display:none;">Install Web App</button>
-          <button type="button" class="apk-download-btn" id="footerApkDownloadBtn">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-            <span>Download Android APK</span>
-            <span class="apk-sub-badge" id="footerApkBadge">Web / App</span>
-          </button>
-        </div>
-      </footer>
     </div>
 
     <!-- Mobile Bottom Navigation -->
@@ -3256,86 +3013,10 @@ alter publication supabase_realtime add table public.tb_workspaces;</pre>
     </div>
   </div>
 
-  <!-- CLOUD FIRST-TIME MIGRATION MODAL -->
-  <div class="modal-backdrop" id="cloudMigrateModal">
-    <div class="modal" style="max-width:460px;">
-      <div class="modal-head">
-        <h3 class="modal-title">Upload Local Records to Cloud?</h3>
-        <button type="button" class="btn btn-outline btn-sm" id="cloudMigrateCancelX">✕</button>
-      </div>
-      <div class="modal-body">
-        <p style="margin:0 0 10px;">No TradeBook cloud workspace exists yet for this account, and this browser has existing local records.</p>
-        <div class="balance-callout mb-8">
-          <span>Local records found:</span>
-          <strong id="cloudMigrateCount">0 items</strong>
-        </div>
-        <p class="helper-hint" style="margin:0;">Choose <strong>Upload Local Records</strong> to sync them to this cloud account, or <strong>Start Fresh</strong> if these records belong to another user.</p>
-      </div>
-      <div class="modal-foot" style="flex-wrap:wrap;">
-        <button type="button" class="btn btn-outline" id="cloudMigrateFreshBtn">Start Fresh (Empty)</button>
-        <button type="button" class="btn btn-primary" id="cloudMigrateUploadBtn">Upload Local Records</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- ANDROID APK DOWNLOAD MODAL -->
-  <div class="modal-backdrop" id="apkModal">
-    <div class="modal" style="max-width:500px;">
-      <div class="modal-head">
-        <div>
-          <h3 class="modal-title">Download Android App (APK)</h3>
-          <div class="helper-hint">Get TRADEBOOK on your Android phone</div>
-        </div>
-        <button type="button" class="btn btn-outline btn-sm" data-close-modal="apkModal">✕</button>
-      </div>
-      <div class="modal-body">
-        <div class="balance-callout mb-12" id="apkStatusBox">
-          <div>
-            <strong id="apkStatusTitle">Direct APK link not configured yet</strong>
-            <div class="helper-hint" id="apkStatusSub">Add your hosted .apk URL below, or install directly as an app.</div>
-          </div>
-        </div>
-
-        <a id="apkDirectLinkBtn" class="apk-download-btn" style="width:100%; justify-content:center; margin-bottom:12px; display:none;" target="_blank" rel="noopener noreferrer">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-          <span id="apkDirectLinkLabel">Download TRADEBOOK.apk</span>
-        </a>
-
-        <button type="button" class="btn btn-sale btn-block mb-12" id="apkModalPwaBtn" style="display:none;">Install App Directly (Chrome / Edge)</button>
-
-        <form id="apkConfigForm" style="border-top:1px solid var(--border); padding-top:12px; margin-bottom:12px;">
-          <div class="field mb-8">
-            <label for="apkUrlInput">Hosted APK Download URL (.apk)</label>
-            <input type="url" id="apkUrlInput" class="input" placeholder="https://example.com/tradebook-latest.apk" />
-          </div>
-          <div class="field mb-8">
-            <label for="apkVersionInput">Version Label (optional)</label>
-            <input type="text" id="apkVersionInput" class="input" placeholder="e.g. v1.0.0" maxlength="20" />
-          </div>
-          <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            <button type="submit" class="btn btn-primary btn-sm">Save APK Link</button>
-            <button type="button" class="btn btn-outline btn-sm" id="apkClearUrlBtn">Clear Link</button>
-          </div>
-        </form>
-
-        <div style="border-top:1px solid var(--border); padding-top:10px;">
-          <div class="fw-700 mb-8" style="font-size:12.5px;">Don't have an .apk file yet?</div>
-          <div class="helper-hint" style="line-height:1.6;">
-            1. <strong>Fastest (No APK needed):</strong> Open this app in Chrome on Android, tap <strong>⋮ → Add to Home screen</strong> for full-screen app mode.<br/>
-            2. <strong>Build a real APK:</strong> Host this <code>index.html</code> on HTTPS (GitHub Pages / Netlify / Vercel) and package it into a signed Android <code>.apk</code> using <strong>PWABuilder</strong> or <strong>Capacitor</strong>, then paste the download URL above so everyone sees a live one-tap download button in the footer.
-          </div>
-        </div>
-      </div>
-      <div class="modal-foot">
-        <button type="button" class="btn btn-outline" data-close-modal="apkModal">Close</button>
-      </div>
-    </div>
-  </div>
-
   <datalist id="itemsDatalist"></datalist>
   <div class="toast-container" id="toastContainer"></div>
 
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1/dist/umd/supabase.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
     (function() {
       const STORAGE_KEY = 'tradebook_offline_v1';
@@ -3355,62 +3036,30 @@ alter publication supabase_realtime add table public.tb_workspaces;</pre>
       let cloudReady = false;
       let cloudSaveTimer = null;
       let cloudBusy = false;
-      let cloudLastSaved = '';
-      let cloudStatusMode = 'local'; // 'local' | 'syncing' | 'synced' | 'offline' | 'error'
-      let cloudStatusText = 'Local mode';
-      let cloudChannel = null;
-      let isApplyingRemote = false;
+      let cloudLastSaved = '—';
 
-      function setCloudStatus(message, isError, mode) {
-        cloudStatusText = message;
-        if (mode) cloudStatusMode = mode;
-        else if (isError) cloudStatusMode = 'error';
-        else if (!navigator.onLine) cloudStatusMode = 'offline';
-        else if (cloudUser) cloudStatusMode = 'synced';
-        else cloudStatusMode = 'local';
-
+      function setCloudStatus(message, isError) {
         const el = document.getElementById('dataConnState');
         if (el) el.textContent = message;
-        const emailEl = document.getElementById('dataCloudEmail');
-        if (emailEl) emailEl.textContent = cloudUser ? (cloudUser.email || cloudUser.id) : 'Not signed in';
-        const lastEl = document.getElementById('dataCloudLastSync');
-        if (lastEl) lastEl.textContent = cloudLastSaved ? new Date(cloudLastSaved).toLocaleString() : '—';
         const side = document.getElementById('sidebarSyncText');
         if (side) side.textContent = message;
-
-        const pill = document.getElementById('onlineStatusPill');
-        const pillTxt = document.getElementById('onlineStatusText');
-        if (pill && pillTxt) {
-          pill.classList.remove('offline', 'syncing', 'error', 'local');
-          if (cloudStatusMode === 'offline') { pill.classList.add('offline'); pillTxt.textContent = 'Offline'; }
-          else if (cloudStatusMode === 'syncing') { pill.classList.add('syncing'); pillTxt.textContent = 'Syncing…'; }
-          else if (cloudStatusMode === 'error') { pill.classList.add('error'); pillTxt.textContent = 'Sync Error'; }
-          else if (cloudStatusMode === 'synced') { pillTxt.textContent = 'Synced'; }
-          else { pill.classList.add('local'); pillTxt.textContent = navigator.onLine ? 'Local' : 'Offline'; }
-          pill.title = message;
-        }
-        const syncBtn = document.getElementById('topbarSyncBtn');
-        if (syncBtn) syncBtn.classList.toggle('sync-btn-spin', cloudStatusMode === 'syncing');
-
+        const pill = document.getElementById('onlineStatusText');
+        if (pill) pill.textContent = message;
         if (isError) console.error('[TradeBook cloud]', message);
       }
 
-      function updateRealtimeBadge(text, cls) {
-        const b = document.getElementById('cloudRealtimeBadge');
-        if (!b) return;
-        b.textContent = text;
-        b.className = 'badge ' + (cls || 'badge-receive');
-      }
-
-      function applyRemoteWorkspace(row, silent) {
-        if (!row || !row.data || typeof row.data !== 'object') return false;
-        const incomingTs = row.updated_at ? Date.parse(row.updated_at) : 0;
-        const currentTs = cloudLastSaved ? Date.parse(cloudLastSaved) : 0;
-        if (currentTs && incomingTs && incomingTs <= currentTs) return false;
-
-        const d = row.data;
-        isApplyingRemote = true;
-        try {
+      async function loadCloudWorkspace() {
+        if (!supabaseClient || !cloudUser) return false;
+        setCloudStatus('Connecting to TradeBook cloud…');
+        const { data, error } = await supabaseClient
+          .from(CLOUD_TABLE).select('data, updated_at')
+          .eq('user_id', cloudUser.id).maybeSingle();
+        if (error) {
+          setCloudStatus('Cloud setup required: ' + error.message, true);
+          return false;
+        }
+        if (data && data.data && typeof data.data === 'object') {
+          const d = data.data;
           state = {
             items: Array.isArray(d.items) ? d.items : [],
             parties: Array.isArray(d.parties) ? d.parties : [],
@@ -3418,108 +3067,21 @@ alter publication supabase_realtime add table public.tb_workspaces;</pre>
             sales: Array.isArray(d.sales) ? d.sales : [],
             payments: Array.isArray(d.payments) ? d.payments : [],
             receives: Array.isArray(d.receives) ? d.receives : [],
-            meta: Object.assign({ lastSaved: nowLabel(), offlinePending: 0 }, d.meta || {}, { offlinePending: 0 })
+            meta: d.meta || { lastSaved: nowLabel(), offlinePending: 0 }
           };
           try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
-          if (d.bizInfo && typeof d.bizInfo === 'object' && d.bizInfo.name) {
-            bizInfo = Object.assign({}, defaultBizInfo(), d.bizInfo);
-            try { localStorage.setItem(BIZ_KEY, JSON.stringify(bizInfo)); } catch (_) {}
-          }
-          cloudLastSaved = row.updated_at || new Date().toISOString();
+          cloudLastSaved = data.updated_at || '—';
           renderAll();
-          setCloudStatus('Cloud synced • ' + new Date(cloudLastSaved).toLocaleTimeString(), false, 'synced');
-          if (!silent) toast('Updated from another device via Supabase.', 'info');
-        } finally {
-          isApplyingRemote = false;
-        }
-        return true;
-      }
-
-      function unsubscribeRealtime() {
-        if (supabaseClient && cloudChannel) {
-          try { supabaseClient.removeChannel(cloudChannel); } catch (_) {}
-        }
-        cloudChannel = null;
-        updateRealtimeBadge('Standby', 'badge-supplier');
-      }
-
-      function subscribeRealtime() {
-        if (!supabaseClient || !cloudUser) return;
-        unsubscribeRealtime();
-        cloudChannel = supabaseClient
-          .channel('tb_ws_' + cloudUser.id)
-          .on(
-            'postgres_changes',
-            { event: '*', schema: 'public', table: CLOUD_TABLE, filter: 'user_id=eq.' + cloudUser.id },
-            payload => {
-              if (payload && payload.new && payload.new.data && !cloudBusy) {
-                applyRemoteWorkspace(payload.new, false);
-              }
-            }
-          )
-          .subscribe(status => {
-            if (status === 'SUBSCRIBED') updateRealtimeBadge('Realtime Live', 'badge-sale');
-            else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') updateRealtimeBadge('Poll Mode', 'badge-purchase');
-          });
-      }
-
-      function askCloudMigrationDecision(localCount) {
-        return new Promise(resolve => {
-          const cntEl = document.getElementById('cloudMigrateCount');
-          if (cntEl) cntEl.textContent = localCount + ' local record' + (localCount === 1 ? '' : 's');
-          openModal('cloudMigrateModal');
-          const upBtn = document.getElementById('cloudMigrateUploadBtn');
-          const frBtn = document.getElementById('cloudMigrateFreshBtn');
-          const cxBtn = document.getElementById('cloudMigrateCancelX');
-          function finish(upload) {
-            upBtn.removeEventListener('click', onUp);
-            frBtn.removeEventListener('click', onFr);
-            cxBtn.removeEventListener('click', onFr);
-            closeModal('cloudMigrateModal');
-            resolve(upload);
-          }
-          const onUp = () => finish(true);
-          const onFr = () => finish(false);
-          upBtn.addEventListener('click', onUp);
-          frBtn.addEventListener('click', onFr);
-          cxBtn.addEventListener('click', onFr);
-        });
-      }
-
-      async function loadCloudWorkspace(forceNotify) {
-        if (!supabaseClient || !cloudUser) return false;
-        if (!navigator.onLine) {
-          setCloudStatus('Offline — showing locally cached data', false, 'offline');
-          return false;
-        }
-        setCloudStatus('Syncing with Supabase…', false, 'syncing');
-        const { data, error } = await supabaseClient
-          .from(CLOUD_TABLE).select('data, updated_at')
-          .eq('user_id', cloudUser.id).maybeSingle();
-        if (error) {
-          setCloudStatus('Cloud setup required: ' + error.message, true, 'error');
-          if (forceNotify) toast('Cloud pull failed: ' + error.message, 'error');
-          return false;
-        }
-        if (data && data.data && typeof data.data === 'object') {
-          const updated = applyRemoteWorkspace(data, !forceNotify);
-          if (!updated && forceNotify) {
-            setCloudStatus('Cloud synced • ' + new Date(cloudLastSaved || data.updated_at).toLocaleTimeString(), false, 'synced');
-            toast('Already up to date with Supabase.', 'success');
-          } else if (updated && forceNotify) {
-            toast('Latest data pulled from Supabase.', 'success');
-          }
-          subscribeRealtime();
+          setCloudStatus('Cloud synced • ' + new Date(data.updated_at).toLocaleString());
           return true;
         }
-        // First login: ask via in-page modal before copying browser-local records into this cloud account.
-        const localCount =
-          (state.parties ? state.parties.length : 0) + (state.items ? state.items.length : 0) +
-          (state.purchases ? state.purchases.length : 0) + (state.sales ? state.sales.length : 0) +
-          (state.payments ? state.payments.length : 0) + (state.receives ? state.receives.length : 0);
+        // First login: explicitly ask before copying browser-local records into this cloud account.
+        const hasLocalRecords = (state.parties && state.parties.length) || (state.items && state.items.length) ||
+          (state.purchases && state.purchases.length) || (state.sales && state.sales.length) ||
+          (state.payments && state.payments.length) || (state.receives && state.receives.length);
         let migrateLocal = false;
-        if (localCount > 0) {
-          migrateLocal = await askCloudMigrationDecision(localCount);
+        if (hasLocalRecords) {
+          migrateLocal = window.confirm('No TradeBook cloud backup exists for this account. Upload the records currently saved in THIS browser to this account? Choose Cancel if these records belong to another user.');
         }
         if (!migrateLocal) {
           state = { items: [], parties: [], purchases: [], sales: [], payments: [], receives: [], meta: { lastSaved: nowLabel(), offlinePending: 0 } };
@@ -3527,29 +3089,20 @@ alter publication supabase_realtime add table public.tb_workspaces;</pre>
         }
         cloudReady = true;
         await saveCloudWorkspace(false);
-        subscribeRealtime();
         toast(migrateLocal ? 'Existing browser records uploaded to TradeBook cloud.' : 'New empty TradeBook cloud workspace created.', 'success');
         return true;
       }
 
       async function saveCloudWorkspace(showToast) {
-        if (!supabaseClient || !cloudUser || !cloudReady || cloudBusy) return;
-        if (!navigator.onLine) {
-          setCloudStatus('Offline — queued for sync', false, 'offline');
-          if (showToast) toast('You are offline. Changes are saved locally and will sync when back online.', 'info');
-          return;
-        }
+        if (!supabaseClient || !cloudUser || !cloudReady || cloudBusy || !navigator.onLine) return;
         cloudBusy = true;
-        setCloudStatus('Saving to Supabase…', false, 'syncing');
         try {
-          if (state.meta) state.meta.offlinePending = 0;
           const payload = {
             user_id: cloudUser.id,
             data: {
               items: state.items || [], parties: state.parties || [],
               purchases: state.purchases || [], sales: state.sales || [],
               payments: state.payments || [], receives: state.receives || [],
-              bizInfo: (typeof bizInfo === 'object' && bizInfo) ? bizInfo : null,
               meta: state.meta || {}
             },
             updated_at: new Date().toISOString()
@@ -3557,19 +3110,18 @@ alter publication supabase_realtime add table public.tb_workspaces;</pre>
           const { error } = await supabaseClient.from(CLOUD_TABLE).upsert(payload, { onConflict: 'user_id' });
           if (error) throw error;
           cloudLastSaved = payload.updated_at;
-          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
-          setCloudStatus('Cloud synced • ' + new Date(payload.updated_at).toLocaleTimeString(), false, 'synced');
-          if (showToast) toast('TradeBook data synchronized to Supabase.', 'success');
+          setCloudStatus('Cloud synced • ' + new Date(payload.updated_at).toLocaleTimeString());
+          if (showToast) toast('TradeBook data synchronized to cloud.', 'success');
         } catch (err) {
-          setCloudStatus('Cloud save failed: ' + (err.message || err), true, 'error');
+          setCloudStatus('Cloud save failed: ' + (err.message || err), true);
           if (showToast) toast('Cloud save failed. Your local copy is still saved.', 'error');
         } finally { cloudBusy = false; }
       }
 
       function queueCloudSave() {
-        if (!cloudReady || !cloudUser || isApplyingRemote) return;
+        if (!cloudReady || !cloudUser) return;
         clearTimeout(cloudSaveTimer);
-        cloudSaveTimer = setTimeout(() => saveCloudWorkspace(false), 750);
+        cloudSaveTimer = setTimeout(() => saveCloudWorkspace(false), 900);
       }
 
       async function requireCloudSession(email, password, mode) {
@@ -3586,8 +3138,7 @@ alter publication supabase_realtime add table public.tb_workspaces;</pre>
         }
         if (!cloudUser) throw new Error('Cloud authentication did not return a user.');
         cloudReady = false;
-        cloudLastSaved = '';
-        await loadCloudWorkspace(false);
+        await loadCloudWorkspace();
         cloudReady = true;
         if (!state.meta) state.meta = {};
         renderAll();
@@ -4084,64 +3635,38 @@ alter publication supabase_realtime add table public.tb_workspaces;</pre>
 
       function updateSyncLabels() {
         const online = navigator.onLine;
-        const pending = (state.meta && state.meta.offlinePending) || 0;
         const pill = document.getElementById('onlineStatusPill');
         const txt = document.getElementById('onlineStatusText');
         const sb = document.getElementById('sidebarSyncText');
+        const pending = (state.meta && state.meta.offlinePending) || 0;
 
         if (pill && txt && sb) {
-          pill.classList.remove('offline', 'syncing', 'error', 'local');
-          if (!online) {
+          if (online) {
+            pill.classList.remove('offline');
+            txt.textContent = 'Online';
+            sb.textContent = cloudUser ? 'Online • Cloud sync enabled' : 'Online • Local only';
+          } else {
             pill.classList.add('offline');
             txt.textContent = 'Offline' + (pending ? ' (' + pending + ')' : '');
-            sb.textContent = 'Offline • Saving locally';
-          } else if (cloudStatusMode === 'syncing') {
-            pill.classList.add('syncing');
-            txt.textContent = 'Syncing…';
-            sb.textContent = cloudStatusText || 'Syncing with Supabase…';
-          } else if (cloudStatusMode === 'error') {
-            pill.classList.add('error');
-            txt.textContent = 'Sync Error';
-            sb.textContent = cloudStatusText || 'Cloud sync error';
-          } else if (cloudUser) {
-            txt.textContent = pending ? 'Pending (' + pending + ')' : 'Synced';
-            sb.textContent = cloudStatusText || 'Cloud synced';
-          } else {
-            pill.classList.add('local');
-            txt.textContent = 'Local';
-            sb.textContent = 'Local mode • Sign in to sync';
+            sb.textContent = 'Offline mode • Saving locally';
           }
-          pill.title = sb.textContent;
         }
 
         const conn = document.getElementById('dataConnState');
         const offC = document.getElementById('dataOfflineCount');
         const last = document.getElementById('dataLastSaved');
-        const emailEl = document.getElementById('dataCloudEmail');
-        const cLast = document.getElementById('dataCloudLastSync');
-        if (conn) conn.textContent = online ? (cloudUser ? (cloudStatusText || 'Connected to Supabase') : 'Local mode (Sign in for cloud)') : 'Offline (Local Storage Active)';
-        if (emailEl) emailEl.textContent = cloudUser ? (cloudUser.email || cloudUser.id) : 'Not signed in';
-        if (cLast) cLast.textContent = cloudLastSaved ? new Date(cloudLastSaved).toLocaleString() : '—';
+        if (conn) conn.textContent = online ? 'Online (Ready)' : 'Offline (Local Storage Active)';
         if (offC) offC.textContent = String(pending);
         if (last) last.textContent = (state.meta && state.meta.lastSaved) || '—';
       }
 
       window.addEventListener('online', () => {
-        if (cloudUser && cloudReady) {
-          if (state.meta && state.meta.offlinePending > 0) {
-            saveCloudWorkspace(true);
-          } else {
-            loadCloudWorkspace(false);
-          }
+        if (state.meta && state.meta.offlinePending > 0) {
+          state.meta.offlinePending = 0;
+          saveState(state, true);
+          toast('Back online — offline entries are saved and up to date.', 'success');
         } else {
           updateSyncLabels();
-          toast('Back online.', 'info');
-        }
-      });
-
-      document.addEventListener('visibilitychange', () => {
-        if (!document.hidden && navigator.onLine && cloudUser && cloudReady && !cloudBusy) {
-          loadCloudWorkspace(false);
         }
       });
       window.addEventListener('offline', () => {
@@ -5072,7 +4597,7 @@ alter publication supabase_realtime add table public.tb_workspaces;</pre>
           const t = getSummaryTotals();
           const net = t.customerBalanceTotal - t.supplierBalanceTotal;
           strip.style.display = 'block';
-          strip.innerHTML = `<div class="kpi-grid kpi-grid-3" style="margin-bottom:0;">
+          strip.innerHTML = `<div class="kpi-grid" style="grid-template-columns: repeat(3, minmax(0, 1fr)); margin-bottom:0;">
             <div class="kpi-card green"><div class="kpi-label">Total Customer Closing (Receivable)</div><div class="kpi-value">${fmtINR(t.customerBalanceTotal)}</div><div class="kpi-meta">${t.customers.length} customers</div></div>
             <div class="kpi-card amber"><div class="kpi-label">Total Supplier Closing (Payable)</div><div class="kpi-value">${fmtINR(t.supplierBalanceTotal)}</div><div class="kpi-meta">${t.suppliers.length} suppliers</div></div>
             <div class="kpi-card ${net >= 0 ? 'teal' : 'danger'}"><div class="kpi-label">Net Closing Position</div><div class="kpi-value">${fmtINR(net)}</div><div class="kpi-meta">Receivable − Payable</div></div>
@@ -5137,7 +4662,7 @@ alter publication supabase_realtime add table public.tb_workspaces;</pre>
               <div style="font-size:18px; font-weight:800;" class="${isCust ? 'text-green' : 'text-amber'}">${fmtINR(st.closing)}</div>
             </div>
           </div>
-          <div class="kpi-grid kpi-grid-4" style="margin-bottom:0;">
+          <div class="kpi-grid" style="grid-template-columns: repeat(4, minmax(0, 1fr)); margin-bottom:0;">
             <div class="kpi-card"><div class="kpi-label">Opening Balance</div><div class="kpi-value" style="font-size:17px;">${fmtINR(st.openingForPeriod)}</div></div>
             <div class="kpi-card ${isCust ? 'green' : 'amber'}"><div class="kpi-label">${isCust ? 'Total Sales (+)' : 'Total Purchases (+)'}</div><div class="kpi-value" style="font-size:17px;">${fmtINR(st.addTotal)}</div></div>
             <div class="kpi-card ${isCust ? 'teal' : 'blue'}"><div class="kpi-label">${isCust ? 'Total Received (−)' : 'Total Paid (−)'}</div><div class="kpi-value" style="font-size:17px;">${fmtINR(st.lessTotal)}</div></div>
@@ -5614,7 +5139,6 @@ alter publication supabase_realtime add table public.tb_workspaces;</pre>
         bizInfo = { ...defaultBizInfo(), ...next };
         try { localStorage.setItem(BIZ_KEY, JSON.stringify(bizInfo)); } catch (e) {}
         updateBizSummaryUI();
-        queueCloudSave();
       }
 
       function updateBizSummaryUI() {
@@ -6111,9 +5635,8 @@ alter publication supabase_realtime add table public.tb_workspaces;</pre>
       });
 
       function doSignOut() {
-        unsubscribeRealtime();
         if (supabaseClient) supabaseClient.auth.signOut().catch(err => console.error(err));
-        cloudUser = null; cloudReady = false; cloudLastSaved = ''; cloudStatusMode = 'local';
+        cloudUser = null; cloudReady = false;
         saveSession(false);
         isLocked = false;
         document.getElementById('lockScreen').classList.remove('open');
@@ -6123,54 +5646,6 @@ alter publication supabase_realtime add table public.tb_workspaces;</pre>
       }
 
       document.getElementById('sidebarLogoutBtn').addEventListener('click', doSignOut);
-
-      const continueLocalBtn = document.getElementById('continueLocalModeBtn');
-      if (continueLocalBtn) {
-        continueLocalBtn.addEventListener('click', () => {
-          cloudUser = null;
-          cloudReady = false;
-          saveSession(true, 'admin', 'admin');
-          isSignedIn = true;
-          document.getElementById('authScreen').classList.remove('open');
-          setCloudStatus('Local mode • Sign in to sync', false, 'local');
-          toast('Running in Local Mode. Use Cloud Sign In anytime to sync with Supabase.', 'info');
-          renderAll();
-        });
-      }
-
-      document.getElementById('topbarSyncBtn').addEventListener('click', async () => {
-        if (!cloudUser) {
-          document.getElementById('authScreen').classList.add('open');
-          switchAuthTab('login');
-          toast('Sign in to your Supabase account to sync data.', 'info');
-          return;
-        }
-        await saveCloudWorkspace(false);
-        await loadCloudWorkspace(true);
-      });
-
-      document.getElementById('cloudPushBtn').addEventListener('click', () => {
-        if (!cloudUser) {
-          document.getElementById('authScreen').classList.add('open');
-          switchAuthTab('login');
-          return;
-        }
-        saveCloudWorkspace(true);
-      });
-
-      document.getElementById('cloudPullBtn').addEventListener('click', () => {
-        if (!cloudUser) {
-          document.getElementById('authScreen').classList.add('open');
-          switchAuthTab('login');
-          return;
-        }
-        loadCloudWorkspace(true);
-      });
-
-      document.getElementById('cloudOpenAuthBtn').addEventListener('click', () => {
-        document.getElementById('authScreen').classList.add('open');
-        switchAuthTab('login');
-      });
       document.getElementById('lockSignOutBtn').addEventListener('click', doSignOut);
       document.getElementById('topbarLockBtn').addEventListener('click', openLockScreen);
       document.getElementById('sidebarLockBtn').addEventListener('click', openLockScreen);
@@ -6767,127 +6242,6 @@ alter publication supabase_realtime add table public.tb_workspaces;</pre>
         mb.addEventListener('click', e => { if (e.target === mb) mb.classList.remove('open'); });
       });
 
-      // ---------- Android APK Download & PWA Install ----------
-      const APK_KEY = 'tradebook_apk_config_v1';
-      const DEFAULT_APK_URL = 'https://monujkumar33.github.io/TradeBook-/';
-      let deferredInstallPrompt = null;
-
-      function loadApkConfig() {
-        try {
-          const raw = localStorage.getItem(APK_KEY);
-          if (raw) {
-            const p = JSON.parse(raw);
-            if (p && typeof p === 'object') {
-              return {
-                url: String(p.url || '').trim() || DEFAULT_APK_URL,
-                version: String(p.version || '').trim()
-              };
-            }
-          }
-        } catch (e) {}
-        return { url: DEFAULT_APK_URL, version: 'Web / App' };
-      }
-
-      function saveApkConfig(cfg) {
-        try { localStorage.setItem(APK_KEY, JSON.stringify(cfg)); } catch (e) {}
-        updateApkUI();
-      }
-
-      function isSafeApkUrl(u) {
-        return /^https?:\/\//i.test(String(u || '').trim());
-      }
-
-      function updateApkUI() {
-        const cfg = loadApkConfig();
-        const hasUrl = isSafeApkUrl(cfg.url);
-        const badge = document.getElementById('footerApkBadge');
-        if (badge) badge.textContent = hasUrl ? (cfg.version || 'APK') : 'Setup';
-
-        const statusTitle = document.getElementById('apkStatusTitle');
-        const statusSub = document.getElementById('apkStatusSub');
-        const directBtn = document.getElementById('apkDirectLinkBtn');
-        const directLabel = document.getElementById('apkDirectLinkLabel');
-        const urlInp = document.getElementById('apkUrlInput');
-        const verInp = document.getElementById('apkVersionInput');
-
-        if (urlInp) urlInp.value = cfg.url || '';
-        if (verInp) verInp.value = cfg.version || '';
-
-        if (hasUrl) {
-          if (statusTitle) statusTitle.textContent = 'Android APK ready to download';
-          if (statusSub) statusSub.textContent = cfg.url;
-          if (directBtn) {
-            directBtn.href = cfg.url;
-            directBtn.style.display = 'inline-flex';
-          }
-          if (directLabel) directLabel.textContent = 'Download TRADEBOOK' + (cfg.version ? ' ' + cfg.version : '') + '.apk';
-        } else {
-          if (statusTitle) statusTitle.textContent = 'Direct APK link not configured yet';
-          if (statusSub) statusSub.textContent = 'Add your hosted .apk URL below, or install directly as an app.';
-          if (directBtn) directBtn.style.display = 'none';
-        }
-      }
-
-      function openApkModal() {
-        updateApkUI();
-        openModal('apkModal');
-      }
-
-      document.getElementById('footerApkDownloadBtn').addEventListener('click', () => {
-        const cfg = loadApkConfig();
-        if (isSafeApkUrl(cfg.url)) {
-          window.open(cfg.url, '_blank', 'noopener,noreferrer');
-          toast('Opening Android APK download…', 'info');
-        } else {
-          openApkModal();
-        }
-      });
-
-      const sidebarApkBtn = document.getElementById('sidebarApkBtn');
-      if (sidebarApkBtn) sidebarApkBtn.addEventListener('click', openApkModal);
-
-      document.getElementById('apkConfigForm').addEventListener('submit', e => {
-        e.preventDefault();
-        const url = document.getElementById('apkUrlInput').value.trim();
-        const version = document.getElementById('apkVersionInput').value.trim();
-        if (url && !isSafeApkUrl(url)) {
-          toast('Please enter a valid https:// or http:// APK URL.', 'error');
-          return;
-        }
-        saveApkConfig({ url, version });
-        toast(url ? 'APK download link saved to footer.' : 'APK link cleared.', 'success');
-      });
-
-      document.getElementById('apkClearUrlBtn').addEventListener('click', () => {
-        try { localStorage.removeItem(APK_KEY); } catch (e) {}
-        updateApkUI();
-        toast('Reset to default TradeBook link.', 'info');
-      });
-
-      window.addEventListener('beforeinstallprompt', e => {
-        e.preventDefault();
-        deferredInstallPrompt = e;
-        const fBtn = document.getElementById('footerInstallPwaBtn');
-        const mBtn = document.getElementById('apkModalPwaBtn');
-        if (fBtn) fBtn.style.display = 'inline-flex';
-        if (mBtn) mBtn.style.display = 'inline-flex';
-      });
-
-      async function triggerPwaInstall() {
-        if (!deferredInstallPrompt) return;
-        deferredInstallPrompt.prompt();
-        try { await deferredInstallPrompt.userChoice; } catch (_) {}
-        deferredInstallPrompt = null;
-        const fBtn = document.getElementById('footerInstallPwaBtn');
-        const mBtn = document.getElementById('apkModalPwaBtn');
-        if (fBtn) fBtn.style.display = 'none';
-        if (mBtn) mBtn.style.display = 'none';
-      }
-
-      document.getElementById('footerInstallPwaBtn').addEventListener('click', triggerPwaInstall);
-      document.getElementById('apkModalPwaBtn').addEventListener('click', triggerPwaInstall);
-      updateApkUI();
-
       // ---------- Init ----------
       initPasswordToggles();
       bindDateInputs();
@@ -6904,7 +6258,7 @@ alter publication supabase_realtime add table public.tb_workspaces;</pre>
         supabaseClient.auth.getSession().then(async ({ data, error }) => {
           if (error || !data.session) { setCloudStatus('Sign in to enable cloud sync'); return; }
           cloudUser = data.session.user;
-          await loadCloudWorkspace(false);
+          await loadCloudWorkspace();
           cloudReady = true;
           isSignedIn = true;
           saveSession(true, 'admin', cloudUser.id);
