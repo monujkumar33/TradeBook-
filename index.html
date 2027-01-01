@@ -589,6 +589,14 @@
     .badge-sale { background: var(--sale-soft); color: var(--sale); }
     .badge-payment { background: var(--payment-soft); color: var(--payment); }
     .badge-receive { background: var(--receive-soft); color: var(--receive); }
+    .badge-debit { background: #fae8ff; color: #86198f; }
+    .badge-credit { background: #e0e7ff; color: #3730a3; }
+    .btn-debit { background: #86198f; color: #fff; }
+    .btn-debit:hover { background: #a21caf; }
+    .btn-credit { background: #4338ca; color: #fff; }
+    .btn-credit:hover { background: #4f46e5; }
+    .flow-chip.dn { border-left: 3px solid #86198f; }
+    .flow-chip.cn { border-left: 3px solid #4338ca; }
     .badge-customer { background: var(--sale-soft); color: var(--sale); }
     .badge-supplier { background: var(--purchase-soft); color: var(--purchase); }
     .badge-low { background: var(--danger-soft); color: var(--danger); }
@@ -1714,6 +1722,14 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14"/><path d="M19 12l-7 7-7-7"/></svg>
         <span>Receive (Customer)</span>
       </button>
+      <button class="nav-btn" data-view="debitnote">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><line x1="8" y1="14" x2="16" y2="14"/></svg>
+        <span>Debit Note (Supplier)</span>
+      </button>
+      <button class="nav-btn" data-view="creditnote">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><line x1="12" y1="11" x2="12" y2="17"/><line x1="9" y1="14" x2="15" y2="14"/></svg>
+        <span>Credit Note (Customer)</span>
+      </button>
 
       <div class="nav-section-label">Balances & Stock</div>
       <button class="nav-btn" data-view="parties">
@@ -1723,6 +1739,18 @@
       <button class="nav-btn" data-view="stock">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
         <span>Stock Summary</span>
+      </button>
+      <button class="nav-btn" data-view="cashledger">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/></svg>
+        <span>Cash Ledger</span>
+      </button>
+      <button class="nav-btn" data-view="bankledger">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18"/><path d="M3 10h18"/><path d="M5 6l7-3 7 3"/><path d="M4 10v11"/><path d="M20 10v11"/><path d="M8 14v3"/><path d="M12 14v3"/><path d="M16 14v3"/></svg>
+        <span>Bank Ledger</span>
+      </button>
+      <button class="nav-btn" data-view="bankrecon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+        <span>Bank Reconciliation</span>
       </button>
       <button class="nav-btn" data-view="tax">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1-2-1z"/><line x1="8" y1="8" x2="16" y2="8"/><line x1="8" y1="12" x2="16" y2="12"/><line x1="8" y1="16" x2="12" y2="16"/></svg>
@@ -1796,6 +1824,8 @@
             <button class="btn btn-sale" data-goto="sale">+ Sale Entry</button>
             <button class="btn btn-payment" data-goto="payment">+ Payment (Supplier)</button>
             <button class="btn btn-primary" data-goto="receive">+ Receive (Customer)</button>
+            <button class="btn btn-debit" data-goto="debitnote">+ Debit Note</button>
+            <button class="btn btn-credit" data-goto="creditnote">+ Credit Note</button>
           </div>
 
           <div class="kpi-grid">
@@ -1984,7 +2014,17 @@
                 </div>
               </div>
 
-              <div class="form-grid-2 mb-12">
+              <div class="form-grid mb-12">
+                <div class="field">
+                  <label for="purDiscountVal">Discount</label>
+                  <div style="display:flex; gap:6px;">
+                    <input type="number" id="purDiscountVal" class="input" min="0" step="0.01" value="0" placeholder="0" />
+                    <select id="purDiscountType" class="select" style="width:90px; flex-shrink:0;">
+                      <option value="FLAT">₹</option>
+                      <option value="PCT">%</option>
+                    </select>
+                  </div>
+                </div>
                 <div class="field">
                   <label for="purTaxType">GST Type</label>
                   <select id="purTaxType" class="select">
@@ -2105,7 +2145,17 @@
                 </div>
               </div>
 
-              <div class="form-grid-2 mb-12">
+              <div class="form-grid mb-12">
+                <div class="field">
+                  <label for="salDiscountVal">Discount</label>
+                  <div style="display:flex; gap:6px;">
+                    <input type="number" id="salDiscountVal" class="input" min="0" step="0.01" value="0" placeholder="0" />
+                    <select id="salDiscountType" class="select" style="width:90px; flex-shrink:0;">
+                      <option value="FLAT">₹</option>
+                      <option value="PCT">%</option>
+                    </select>
+                  </div>
+                </div>
                 <div class="field">
                   <label for="salTaxType">GST Type</label>
                   <select id="salTaxType" class="select">
@@ -2361,6 +2411,267 @@
           </div>
         </section>
 
+        <!-- DEBIT NOTE (SUPPLIER) -->
+        <section class="view-section" id="view-debitnote">
+          <div class="flow-note">
+            <div class="flow-chip dn">Debit Note Effect: <strong>Reduces Supplier Liability</strong></div>
+            <div class="flow-chip dn">Use for: <strong>Purchase Return, Rate Difference, Damaged Goods or Discount Claim</strong></div>
+          </div>
+
+          <div class="card mb-12">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title" id="dnFormTitle">New Debit Note (Supplier)</h2>
+                <div class="card-subtitle">Deducts from supplier balance (payable liability)</div>
+              </div>
+              <span class="badge badge-debit">Debit Note</span>
+            </div>
+
+            <div class="edit-banner" id="dnEditBanner">
+              <span id="dnEditBannerText">Editing debit note</span>
+              <button type="button" class="btn btn-outline btn-sm" id="cancelEditDnBtn">Cancel Edit</button>
+            </div>
+
+            <form id="debitNoteForm">
+              <input type="hidden" id="dnEditId" />
+              <div class="form-grid">
+                <div class="field">
+                  <label for="dnDate">Date (dd/mm/yyyy)</label>
+                  <div class="date-wrap">
+                    <input type="text" id="dnDate" class="input date-input" placeholder="dd/mm/yyyy" maxlength="10" required />
+                    <button type="button" class="date-picker-trigger" data-date-for="dnDate" title="Pick date">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                    </button>
+                    <input type="date" class="hidden-native-date" id="dnDateNative" data-target="dnDate" />
+                  </div>
+                </div>
+                <div class="field">
+                  <label for="dnRef">Debit Note No</label>
+                  <input type="text" id="dnRef" class="input" placeholder="DN-001" required />
+                </div>
+                <div class="field">
+                  <label for="dnSupplier">Supplier</label>
+                  <select id="dnSupplier" class="select" required></select>
+                </div>
+              </div>
+
+              <div class="balance-callout mt-12" id="dnBalBox" style="display:none;">
+                <span>Current Supplier Balance: <strong id="dnCurrentBal">₹0.00</strong></span>
+                <span>After Debit Note: <strong style="color:#86198f;" id="dnAfterBal">₹0.00</strong></span>
+              </div>
+
+              <div class="form-grid mt-12">
+                <div class="field">
+                  <label for="dnOrigRef">Original Bill Ref (optional)</label>
+                  <input type="text" id="dnOrigRef" class="input" placeholder="e.g. PUR-001" />
+                </div>
+                <div class="field">
+                  <label for="dnReason">Reason</label>
+                  <select id="dnReason" class="select">
+                    <option value="Purchase Return">Purchase Return</option>
+                    <option value="Rate Difference">Rate Difference</option>
+                    <option value="Damaged Goods">Damaged Goods</option>
+                    <option value="Short Supply">Short Supply</option>
+                    <option value="Discount Claim">Discount Claim</option>
+                    <option value="Other">Other</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="dnAmount">Taxable Amount (₹)</label>
+                  <input type="number" id="dnAmount" class="input" min="0.01" step="0.01" placeholder="0.00" required />
+                </div>
+              </div>
+
+              <div class="form-grid mt-12">
+                <div class="field">
+                  <label for="dnTaxType">GST Type</label>
+                  <select id="dnTaxType" class="select">
+                    <option value="NONE">No GST / Exempt</option>
+                    <option value="CGST_SGST">CGST + SGST</option>
+                    <option value="IGST">IGST</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="dnTaxRate">GST Slab (%)</label>
+                  <select id="dnTaxRate" class="select">
+                    <option value="0">0%</option>
+                    <option value="5">5%</option>
+                    <option value="12">12%</option>
+                    <option value="18">18%</option>
+                    <option value="28">28%</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="dnNotes">Notes (optional)</label>
+                  <input type="text" id="dnNotes" class="input" placeholder="Remarks / claim details..." />
+                </div>
+              </div>
+
+              <div class="balance-callout mt-12">
+                <span class="helper-hint" id="dnTaxPreview">Taxable: ₹0.00 | GST: ₹0.00</span>
+                <strong>Total Debit Note: <span id="dnGrandTotal">₹0.00</span></strong>
+              </div>
+
+              <div style="display:flex; gap:8px; margin-top:14px; flex-wrap:wrap;">
+                <button type="submit" class="btn btn-debit" id="dnSubmitBtn">Save Debit Note</button>
+                <button type="button" class="btn btn-outline" id="resetDnBtn">Reset</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Debit Notes (Suppliers)</h2>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Date</th>
+                    <th>DN No</th>
+                    <th>Supplier</th>
+                    <th>Orig. Bill</th>
+                    <th>Reason</th>
+                    <th class="num">Total Amount</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="debitNoteListBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- CREDIT NOTE (CUSTOMER) -->
+        <section class="view-section" id="view-creditnote">
+          <div class="flow-note">
+            <div class="flow-chip cn">Credit Note Effect: <strong>Reduces Customer Balance</strong></div>
+            <div class="flow-chip cn">Use for: <strong>Sales Return, Rate Difference, Post-Sale Discount or Allowance</strong></div>
+          </div>
+
+          <div class="card mb-12">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title" id="cnFormTitle">New Credit Note (Customer)</h2>
+                <div class="card-subtitle">Deducts from customer balance (receivable)</div>
+              </div>
+              <span class="badge badge-credit">Credit Note</span>
+            </div>
+
+            <div class="edit-banner" id="cnEditBanner">
+              <span id="cnEditBannerText">Editing credit note</span>
+              <button type="button" class="btn btn-outline btn-sm" id="cancelEditCnBtn">Cancel Edit</button>
+            </div>
+
+            <form id="creditNoteForm">
+              <input type="hidden" id="cnEditId" />
+              <div class="form-grid">
+                <div class="field">
+                  <label for="cnDate">Date (dd/mm/yyyy)</label>
+                  <div class="date-wrap">
+                    <input type="text" id="cnDate" class="input date-input" placeholder="dd/mm/yyyy" maxlength="10" required />
+                    <button type="button" class="date-picker-trigger" data-date-for="cnDate" title="Pick date">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                    </button>
+                    <input type="date" class="hidden-native-date" id="cnDateNative" data-target="cnDate" />
+                  </div>
+                </div>
+                <div class="field">
+                  <label for="cnRef">Credit Note No</label>
+                  <input type="text" id="cnRef" class="input" placeholder="CN-001" required />
+                </div>
+                <div class="field">
+                  <label for="cnCustomer">Customer</label>
+                  <select id="cnCustomer" class="select" required></select>
+                </div>
+              </div>
+
+              <div class="balance-callout mt-12" id="cnBalBox" style="display:none;">
+                <span>Current Customer Balance: <strong id="cnCurrentBal">₹0.00</strong></span>
+                <span>After Credit Note: <strong style="color:#3730a3;" id="cnAfterBal">₹0.00</strong></span>
+              </div>
+
+              <div class="form-grid mt-12">
+                <div class="field">
+                  <label for="cnOrigRef">Original Invoice Ref (optional)</label>
+                  <input type="text" id="cnOrigRef" class="input" placeholder="e.g. SAL-001" />
+                </div>
+                <div class="field">
+                  <label for="cnReason">Reason</label>
+                  <select id="cnReason" class="select">
+                    <option value="Sales Return">Sales Return</option>
+                    <option value="Post-Sale Discount">Post-Sale Discount</option>
+                    <option value="Rate Difference">Rate Difference</option>
+                    <option value="Damaged Goods">Damaged Goods</option>
+                    <option value="Other">Other</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="cnAmount">Taxable Amount (₹)</label>
+                  <input type="number" id="cnAmount" class="input" min="0.01" step="0.01" placeholder="0.00" required />
+                </div>
+              </div>
+
+              <div class="form-grid mt-12">
+                <div class="field">
+                  <label for="cnTaxType">GST Type</label>
+                  <select id="cnTaxType" class="select">
+                    <option value="NONE">No GST / Exempt</option>
+                    <option value="CGST_SGST">CGST + SGST</option>
+                    <option value="IGST">IGST</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="cnTaxRate">GST Slab (%)</label>
+                  <select id="cnTaxRate" class="select">
+                    <option value="0">0%</option>
+                    <option value="5">5%</option>
+                    <option value="12">12%</option>
+                    <option value="18">18%</option>
+                    <option value="28">28%</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="cnNotes">Notes (optional)</label>
+                  <input type="text" id="cnNotes" class="input" placeholder="Remarks / allowance details..." />
+                </div>
+              </div>
+
+              <div class="balance-callout mt-12">
+                <span class="helper-hint" id="cnTaxPreview">Taxable: ₹0.00 | GST: ₹0.00</span>
+                <strong>Total Credit Note: <span id="cnGrandTotal">₹0.00</span></strong>
+              </div>
+
+              <div style="display:flex; gap:8px; margin-top:14px; flex-wrap:wrap;">
+                <button type="submit" class="btn btn-credit" id="cnSubmitBtn">Save Credit Note</button>
+                <button type="button" class="btn btn-outline" id="resetCnBtn">Reset</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Credit Notes (Customers)</h2>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Date</th>
+                    <th>CN No</th>
+                    <th>Customer</th>
+                    <th>Orig. Inv</th>
+                    <th>Reason</th>
+                    <th class="num">Total Amount</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="creditNoteListBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
         <!-- PARTIES (CUSTOMER & SUPPLIER GROUP) -->
         <section class="view-section" id="view-parties">
           <div class="kpi-grid kpi-grid-2">
@@ -2460,6 +2771,351 @@
                 </thead>
                 <tbody id="stockTableBody"></tbody>
                 <tfoot id="stockTableFoot"></tfoot>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- CASH LEDGER -->
+        <section class="view-section" id="view-cashledger">
+          <div class="kpi-grid kpi-grid-4">
+            <div class="kpi-card">
+              <div class="kpi-label">Opening Cash Balance</div>
+              <div class="kpi-value" id="cashKpiOpen">₹0.00</div>
+              <div class="kpi-meta">Set below anytime</div>
+            </div>
+            <div class="kpi-card green">
+              <div class="kpi-label">Total Cash In (+)</div>
+              <div class="kpi-value" id="cashKpiIn">₹0.00</div>
+              <div class="kpi-meta">Cash receives &amp; manual in</div>
+            </div>
+            <div class="kpi-card danger">
+              <div class="kpi-label">Total Cash Out (−)</div>
+              <div class="kpi-value" id="cashKpiOut">₹0.00</div>
+              <div class="kpi-meta">Cash payments &amp; expenses</div>
+            </div>
+            <div class="kpi-card teal">
+              <div class="kpi-label">Closing Cash Balance</div>
+              <div class="kpi-value" id="cashKpiClose">₹0.00</div>
+              <div class="kpi-meta">Opening + In − Out</div>
+            </div>
+          </div>
+
+          <div class="card mb-12">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Opening Cash &amp; Manual Cash Entry</h2>
+                <div class="card-subtitle">Cash Receives &amp; Payments appear automatically; use this for opening cash, expenses, or bank contra</div>
+              </div>
+              <button type="button" class="btn btn-outline btn-sm" id="setOpeningCashBtn">Set Opening Cash</button>
+            </div>
+            <form id="cashManualForm">
+              <div class="form-grid">
+                <div class="field">
+                  <label for="cbCashDate">Date (dd/mm/yyyy)</label>
+                  <div class="date-wrap">
+                    <input type="text" id="cbCashDate" class="input date-input" placeholder="dd/mm/yyyy" maxlength="10" required />
+                    <button type="button" class="date-picker-trigger" data-date-for="cbCashDate" title="Pick date">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                    </button>
+                    <input type="date" class="hidden-native-date" id="cbCashDateNative" data-target="cbCashDate" />
+                  </div>
+                </div>
+                <div class="field">
+                  <label for="cbCashType">Entry Type</label>
+                  <select id="cbCashType" class="select">
+                    <option value="IN">Cash In (+)</option>
+                    <option value="OUT">Cash Out (−)</option>
+                    <option value="CONTRA_WITHDRAW">Cash Withdrawn from Bank (+Cash / −Bank)</option>
+                    <option value="CONTRA_DEPOSIT">Cash Deposited to Bank (−Cash / +Bank)</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="cbCashAmount">Amount (₹)</label>
+                  <input type="number" id="cbCashAmount" class="input" min="0.01" step="0.01" placeholder="0.00" required />
+                </div>
+              </div>
+              <div class="form-grid-2 mt-12">
+                <div class="field">
+                  <label for="cbCashRef">Ref No (optional)</label>
+                  <input type="text" id="cbCashRef" class="input" placeholder="e.g. CSH-001" />
+                </div>
+                <div class="field">
+                  <label for="cbCashNotes">Description / Particulars</label>
+                  <input type="text" id="cbCashNotes" class="input" placeholder="e.g. Office rent, petrol, bank withdrawal..." required />
+                </div>
+              </div>
+              <div style="display:flex; gap:8px; margin-top:12px; flex-wrap:wrap;">
+                <button type="submit" class="btn btn-primary btn-sm">Add Cash Entry</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Cash Ledger Statement</h2>
+                <div class="card-subtitle">All cash inflows, outflows &amp; running balance</div>
+              </div>
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button type="button" class="btn btn-outline btn-sm" id="exportCashCsvBtn">Export CSV</button>
+                <button type="button" class="btn btn-purchase btn-sm" id="exportCashPdfBtn">Export PDF</button>
+              </div>
+            </div>
+            <div class="filters-bar">
+              <div class="field">
+                <label for="cashFrom">From Date</label>
+                <input type="text" id="cashFrom" class="input date-input" placeholder="dd/mm/yyyy" maxlength="10" />
+              </div>
+              <div class="field">
+                <label for="cashTo">To Date</label>
+                <input type="text" id="cashTo" class="input date-input" placeholder="dd/mm/yyyy" maxlength="10" />
+              </div>
+              <div class="field">
+                <label for="cashSearch">Search</label>
+                <input type="text" id="cashSearch" class="input" placeholder="Ref, party, description..." />
+              </div>
+              <button type="button" class="btn btn-outline" id="cashClearBtn" style="min-height:40px;">Clear</button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Date</th>
+                    <th>Ref No</th>
+                    <th>Source</th>
+                    <th>Party / Particulars</th>
+                    <th class="num">Cash In (+)</th>
+                    <th class="num">Cash Out (−)</th>
+                    <th class="num">Balance</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="cashLedgerBody"></tbody>
+                <tfoot id="cashLedgerFoot"></tfoot>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- BANK LEDGER -->
+        <section class="view-section" id="view-bankledger">
+          <div class="kpi-grid kpi-grid-4">
+            <div class="kpi-card">
+              <div class="kpi-label">Opening Bank Balance</div>
+              <div class="kpi-value" id="bankKpiOpen">₹0.00</div>
+              <div class="kpi-meta" id="bankNameMeta">Bank Account</div>
+            </div>
+            <div class="kpi-card green">
+              <div class="kpi-label">Total Deposits (+)</div>
+              <div class="kpi-value" id="bankKpiIn">₹0.00</div>
+              <div class="kpi-meta">UPI / Bank Transfer / Cheque</div>
+            </div>
+            <div class="kpi-card danger">
+              <div class="kpi-label">Total Withdrawals (−)</div>
+              <div class="kpi-value" id="bankKpiOut">₹0.00</div>
+              <div class="kpi-meta">Payments, charges &amp; contra</div>
+            </div>
+            <div class="kpi-card blue">
+              <div class="kpi-label">Book Bank Balance</div>
+              <div class="kpi-value" id="bankKpiClose">₹0.00</div>
+              <div class="kpi-meta">Opening + Deposits − Withdrawals</div>
+            </div>
+          </div>
+
+          <div class="card mb-12">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Bank Settings &amp; Manual Bank Entry</h2>
+                <div class="card-subtitle">Bank Transfer, UPI &amp; Cheque entries sync automatically; add bank charges, interest, or contra entries here</div>
+              </div>
+              <button type="button" class="btn btn-outline btn-sm" id="setOpeningBankBtn">Bank Info &amp; Opening</button>
+            </div>
+            <form id="bankManualForm">
+              <div class="form-grid">
+                <div class="field">
+                  <label for="cbBankDate">Date (dd/mm/yyyy)</label>
+                  <div class="date-wrap">
+                    <input type="text" id="cbBankDate" class="input date-input" placeholder="dd/mm/yyyy" maxlength="10" required />
+                    <button type="button" class="date-picker-trigger" data-date-for="cbBankDate" title="Pick date">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                    </button>
+                    <input type="date" class="hidden-native-date" id="cbBankDateNative" data-target="cbBankDate" />
+                  </div>
+                </div>
+                <div class="field">
+                  <label for="cbBankType">Entry Type</label>
+                  <select id="cbBankType" class="select">
+                    <option value="IN">Deposit / Credit (+)</option>
+                    <option value="OUT">Withdrawal / Debit (−)</option>
+                    <option value="CONTRA_DEPOSIT">Cash Deposited to Bank (+Bank / −Cash)</option>
+                    <option value="CONTRA_WITHDRAW">Cash Withdrawn from Bank (−Bank / +Cash)</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="cbBankAmount">Amount (₹)</label>
+                  <input type="number" id="cbBankAmount" class="input" min="0.01" step="0.01" placeholder="0.00" required />
+                </div>
+              </div>
+              <div class="form-grid-2 mt-12">
+                <div class="field">
+                  <label for="cbBankRef">Ref / UTR / Cheque No</label>
+                  <input type="text" id="cbBankRef" class="input" placeholder="e.g. BNK-001 or UTR..." />
+                </div>
+                <div class="field">
+                  <label for="cbBankNotes">Description / Particulars</label>
+                  <input type="text" id="cbBankNotes" class="input" placeholder="e.g. Bank charges, interest received..." required />
+                </div>
+              </div>
+              <div style="display:flex; gap:8px; margin-top:12px; flex-wrap:wrap;">
+                <button type="submit" class="btn btn-payment btn-sm">Add Bank Entry</button>
+                <button type="button" class="btn btn-outline btn-sm" data-goto="bankrecon">Open Bank Reconciliation →</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Bank Ledger Statement</h2>
+                <div class="card-subtitle">All non-cash transactions &amp; running bank balance</div>
+              </div>
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button type="button" class="btn btn-outline btn-sm" id="exportBankCsvBtn">Export CSV</button>
+                <button type="button" class="btn btn-purchase btn-sm" id="exportBankPdfBtn">Export PDF</button>
+              </div>
+            </div>
+            <div class="filters-bar">
+              <div class="field">
+                <label for="bankFrom">From Date</label>
+                <input type="text" id="bankFrom" class="input date-input" placeholder="dd/mm/yyyy" maxlength="10" />
+              </div>
+              <div class="field">
+                <label for="bankTo">To Date</label>
+                <input type="text" id="bankTo" class="input date-input" placeholder="dd/mm/yyyy" maxlength="10" />
+              </div>
+              <div class="field">
+                <label for="bankModeFilter">Mode</label>
+                <select id="bankModeFilter" class="select">
+                  <option value="">All Modes</option>
+                  <option value="Bank Transfer">Bank Transfer</option>
+                  <option value="UPI">UPI</option>
+                  <option value="Cheque">Cheque</option>
+                  <option value="Manual">Manual / Contra</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="bankSearch">Search</label>
+                <input type="text" id="bankSearch" class="input" placeholder="Ref, party, description..." />
+              </div>
+              <button type="button" class="btn btn-outline" id="bankClearBtn" style="min-height:40px;">Clear</button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Date</th>
+                    <th>Ref No</th>
+                    <th>Mode</th>
+                    <th>Party / Particulars</th>
+                    <th class="num">Deposit (+)</th>
+                    <th class="num">Withdrawal (−)</th>
+                    <th class="num">Balance</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="bankLedgerBody"></tbody>
+                <tfoot id="bankLedgerFoot"></tfoot>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- BANK RECONCILIATION (BRS) -->
+        <section class="view-section" id="view-bankrecon">
+          <div class="kpi-grid kpi-grid-4">
+            <div class="kpi-card blue">
+              <div class="kpi-label">Book Bank Balance</div>
+              <div class="kpi-value" id="brsBookBal">₹0.00</div>
+              <div class="kpi-meta">From Bank Ledger</div>
+            </div>
+            <div class="kpi-card amber">
+              <div class="kpi-label">Unreconciled Deposits (−)</div>
+              <div class="kpi-value" id="brsUnrecDep">₹0.00</div>
+              <div class="kpi-meta" id="brsUnrecDepCnt">0 pending deposits</div>
+            </div>
+            <div class="kpi-card teal">
+              <div class="kpi-label">Unreconciled Withdrawals (+)</div>
+              <div class="kpi-value" id="brsUnrecWit">₹0.00</div>
+              <div class="kpi-meta" id="brsUnrecWitCnt">0 pending withdrawals</div>
+            </div>
+            <div class="kpi-card green" id="brsDiffCard">
+              <div class="kpi-label">Statement Difference</div>
+              <div class="kpi-value" id="brsDiffVal">₹0.00</div>
+              <div class="kpi-meta" id="brsDiffMeta">Expected bank balance: ₹0.00</div>
+            </div>
+          </div>
+
+          <div class="card mb-12">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Bank Reconciliation Statement (BRS)</h2>
+                <div class="card-subtitle">Enter your actual bank statement closing balance and check off cleared transactions</div>
+              </div>
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button type="button" class="btn btn-outline btn-sm" id="exportBrsCsvBtn">Export CSV</button>
+                <button type="button" class="btn btn-purchase btn-sm" id="exportBrsPdfBtn">Export BRS PDF</button>
+              </div>
+            </div>
+            <div class="form-grid">
+              <div class="field">
+                <label for="brsStmtBal">Actual Bank Statement Balance (₹)</label>
+                <input type="number" id="brsStmtBal" class="input" step="0.01" placeholder="Enter closing balance from bank" />
+              </div>
+              <div class="field">
+                <label for="brsAsOf">As-of Date (dd/mm/yyyy)</label>
+                <input type="text" id="brsAsOf" class="input date-input" placeholder="dd/mm/yyyy" maxlength="10" />
+              </div>
+              <div class="field">
+                <label for="brsStatusFilter">Show Transactions</label>
+                <select id="brsStatusFilter" class="select">
+                  <option value="">All Bank Entries</option>
+                  <option value="pending">Pending / Unreconciled Only</option>
+                  <option value="cleared">Cleared / Reconciled Only</option>
+                </select>
+              </div>
+            </div>
+            <div class="balance-callout mt-12">
+              <span>Expected Balance as per Bank: <strong id="brsExpectedBal">₹0.00</strong></span>
+              <span id="brsMatchBadge" class="badge badge-sale">Balanced</span>
+            </div>
+            <div style="display:flex; gap:8px; margin-top:10px; flex-wrap:wrap;">
+              <button type="button" class="btn btn-primary btn-sm" id="brsSaveBtn">Save Statement Balance</button>
+              <button type="button" class="btn btn-outline btn-sm" id="brsClearAllBtn">Mark All Cleared</button>
+              <button type="button" class="btn btn-outline btn-sm" id="brsUncheckAllBtn">Uncheck All</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Reconcile Bank Transactions</h2>
+              <span class="helper-hint">Tick the checkbox when the entry appears on your bank statement</span>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th style="width:42px;">Cleared</th>
+                    <th>Date</th>
+                    <th>Ref No</th>
+                    <th>Mode</th>
+                    <th>Party / Particulars</th>
+                    <th class="num">Deposit (+)</th>
+                    <th class="num">Withdrawal (−)</th>
+                    <th>Clearance Date</th>
+                  </tr>
+                </thead>
+                <tbody id="brsTableBody"></tbody>
               </table>
             </div>
           </div>
@@ -2603,6 +3259,7 @@
               </div>
               <div style="display:flex; gap:8px; flex-wrap:wrap;">
                 <button class="btn btn-outline btn-sm" id="exportReportCsvBtn">Export CSV</button>
+                <button class="btn btn-purchase btn-sm" id="exportReportPdfBtn">Export PDF</button>
                 <button class="btn btn-outline btn-sm" id="printReportBtn">Print Report</button>
               </div>
             </div>
@@ -2612,6 +3269,8 @@
               <button class="tab-btn" data-report-tab="sale">Sale Report</button>
               <button class="tab-btn" data-report-tab="payment">Payment Report</button>
               <button class="tab-btn" data-report-tab="receive">Receive Report</button>
+              <button class="tab-btn" data-report-tab="debitnote">Debit Note Report</button>
+              <button class="tab-btn" data-report-tab="creditnote">Credit Note Report</button>
               <button class="tab-btn" data-report-tab="party_balances">All Party Balances</button>
               <button class="tab-btn" data-report-tab="party_statement">Particular Party Report</button>
             </div>
@@ -3332,6 +3991,36 @@ alter publication supabase_realtime add table public.tb_workspaces;</pre>
     </div>
   </div>
 
+  <!-- OPENING CASH / BANK SETTINGS MODAL -->
+  <div class="modal-backdrop" id="cashBankSettingsModal">
+    <div class="modal" style="max-width:440px;">
+      <div class="modal-head">
+        <h3 class="modal-title">Cash &amp; Bank Opening Balances</h3>
+        <button type="button" class="btn btn-outline btn-sm" data-close-modal="cashBankSettingsModal">✕</button>
+      </div>
+      <form id="cashBankSettingsForm">
+        <div class="modal-body">
+          <div class="field mb-12">
+            <label for="cbOpenCashInp">Opening Cash Balance (₹)</label>
+            <input type="number" id="cbOpenCashInp" class="input" step="0.01" value="0" />
+          </div>
+          <div class="field mb-12">
+            <label for="cbBankNameInp">Bank Name / Account Label</label>
+            <input type="text" id="cbBankNameInp" class="input" placeholder="e.g. SBI Current A/c - 1234" />
+          </div>
+          <div class="field">
+            <label for="cbOpenBankInp">Opening Bank Balance (₹)</label>
+            <input type="number" id="cbOpenBankInp" class="input" step="0.01" value="0" />
+          </div>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn btn-outline" data-close-modal="cashBankSettingsModal">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Settings</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <datalist id="itemsDatalist"></datalist>
   <div class="toast-container" id="toastContainer"></div>
 
@@ -3418,6 +4107,11 @@ alter publication supabase_realtime add table public.tb_workspaces;</pre>
             sales: Array.isArray(d.sales) ? d.sales : [],
             payments: Array.isArray(d.payments) ? d.payments : [],
             receives: Array.isArray(d.receives) ? d.receives : [],
+            debitNotes: Array.isArray(d.debitNotes) ? d.debitNotes : [],
+            creditNotes: Array.isArray(d.creditNotes) ? d.creditNotes : [],
+            cashBank: (d.cashBank && typeof d.cashBank === 'object') ? d.cashBank : { openingCash: 0, openingBank: 0, bankName: '', statementBalance: 0, asOfDate: '' },
+            cashBankEntries: Array.isArray(d.cashBankEntries) ? d.cashBankEntries : [],
+            bankRecon: (d.bankRecon && typeof d.bankRecon === 'object') ? d.bankRecon : {},
             meta: Object.assign({ lastSaved: nowLabel(), offlinePending: 0 }, d.meta || {}, { offlinePending: 0 })
           };
           try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
@@ -3522,7 +4216,7 @@ alter publication supabase_realtime add table public.tb_workspaces;</pre>
           migrateLocal = await askCloudMigrationDecision(localCount);
         }
         if (!migrateLocal) {
-          state = { items: [], parties: [], purchases: [], sales: [], payments: [], receives: [], meta: { lastSaved: nowLabel(), offlinePending: 0 } };
+          state = { items: [], parties: [], purchases: [], sales: [], payments: [], receives: [], debitNotes: [], creditNotes: [], meta: { lastSaved: nowLabel(), offlinePending: 0 } };
           try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
         }
         cloudReady = true;
@@ -3549,6 +4243,10 @@ alter publication supabase_realtime add table public.tb_workspaces;</pre>
               items: state.items || [], parties: state.parties || [],
               purchases: state.purchases || [], sales: state.sales || [],
               payments: state.payments || [], receives: state.receives || [],
+              debitNotes: state.debitNotes || [], creditNotes: state.creditNotes || [],
+              cashBank: state.cashBank || { openingCash: 0, openingBank: 0, bankName: '', statementBalance: 0, asOfDate: '' },
+              cashBankEntries: state.cashBankEntries || [],
+              bankRecon: state.bankRecon || {},
               bizInfo: (typeof bizInfo === 'object' && bizInfo) ? bizInfo : null,
               meta: state.meta || {}
             },
@@ -3590,6 +4288,8 @@ alter publication supabase_realtime add table public.tb_workspaces;</pre>
         await loadCloudWorkspace(false);
         cloudReady = true;
         if (!state.meta) state.meta = {};
+        if (typeof fetchFeatureFlags === 'function') fetchFeatureFlags();
+        if (typeof subscribeFeatureFlags === 'function') subscribeFeatureFlags();
         renderAll();
       }
 
@@ -3780,9 +4480,14 @@ alter publication supabase_realtime add table public.tb_workspaces;</pre>
       function isAdmin() { return currentSessionRole === 'admin'; }
 
       function hasModulePerm(mod) {
+        if (typeof isFeatureEnabled === 'function' && !isFeatureEnabled(mod)) return false;
         if (isAdmin()) return true;
         const u = getCurrentUserObj();
-        return Boolean(u && u.permissions && u.permissions.modules && u.permissions.modules[mod]);
+        if (!u || !u.permissions || !u.permissions.modules) return false;
+        if (mod === 'debitnote') return Boolean(u.permissions.modules.debitnote || u.permissions.modules.purchase || u.permissions.modules.payment);
+        if (mod === 'creditnote') return Boolean(u.permissions.modules.creditnote || u.permissions.modules.sale || u.permissions.modules.receive);
+        if (mod === 'cashledger' || mod === 'bankledger' || mod === 'bankrecon') return Boolean(u.permissions.modules[mod] !== false && (u.permissions.modules.reports || u.permissions.modules.payment || u.permissions.modules.receive));
+        return Boolean(u.permissions.modules[mod]);
       }
 
       function hasActionPerm(act) {
@@ -3980,7 +4685,7 @@ alter publication supabase_realtime add table public.tb_workspaces;</pre>
       }
 
       // ---------- Data State ----------
-      let state = { items: [], parties: [], purchases: [], sales: [], payments: [], receives: [], meta: { lastSaved: nowLabel(), offlinePending: 0 } };
+      let state = { items: [], parties: [], purchases: [], sales: [], payments: [], receives: [], debitNotes: [], creditNotes: [], cashBank: { openingCash: 0, openingBank: 0, bankName: '', statementBalance: 0, asOfDate: '' }, cashBankEntries: [], bankRecon: {}, meta: { lastSaved: nowLabel(), offlinePending: 0 } };
       state = loadState();
       let currentView = 'dashboard';
       let currentPartyTab = 'Customer';
@@ -4000,6 +4705,11 @@ alter publication supabase_realtime add table public.tb_workspaces;</pre>
                 sales: parsed.sales || [],
                 payments: parsed.payments || [],
                 receives: parsed.receives || [],
+                debitNotes: Array.isArray(parsed.debitNotes) ? parsed.debitNotes : [],
+                creditNotes: Array.isArray(parsed.creditNotes) ? parsed.creditNotes : [],
+                cashBank: (parsed.cashBank && typeof parsed.cashBank === 'object') ? parsed.cashBank : { openingCash: 0, openingBank: 0, bankName: '', statementBalance: 0, asOfDate: '' },
+                cashBankEntries: Array.isArray(parsed.cashBankEntries) ? parsed.cashBankEntries : [],
+                bankRecon: (parsed.bankRecon && typeof parsed.bankRecon === 'object') ? parsed.bankRecon : {},
                 meta: parsed.meta || { lastSaved: nowLabel(), offlinePending: 0 }
               };
             }
@@ -4153,12 +4863,30 @@ alter publication supabase_realtime add table public.tb_workspaces;</pre>
       function getPartyById(id) { return state.parties.find(p => p.id === id) || null; }
       function getPartyName(id) { const p = getPartyById(id); return p ? p.name : 'Unknown'; }
 
-      function entryTaxable(entry) {
+      function entrySubtotal(entry) {
         if (!entry) return 0;
         if (Array.isArray(entry.items)) {
           return entry.items.reduce((s, it) => s + (Number(it.qty) || 0) * (Number(it.rate) || 0), 0);
         }
         return Number(entry.amount) || 0;
+      }
+
+      function computeDiscount(subtotal, discountType, discountVal) {
+        const sub = Math.max(0, Number(subtotal) || 0);
+        const val = Math.max(0, Number(discountVal) || 0);
+        if (val <= 0 || sub <= 0) return 0;
+        const raw = discountType === 'PCT' ? (sub * val / 100) : val;
+        return Math.min(sub, Math.round(raw * 100) / 100);
+      }
+
+      function entryDiscount(entry) {
+        if (!entry || !Array.isArray(entry.items)) return 0;
+        return computeDiscount(entrySubtotal(entry), entry.discountType || 'FLAT', entry.discountValue || 0);
+      }
+
+      function entryTaxable(entry) {
+        const sub = entrySubtotal(entry);
+        return Math.max(0, Math.round((sub - entryDiscount(entry)) * 100) / 100);
       }
 
       function computeTax(taxable, taxType, taxRate) {
@@ -4195,16 +4923,18 @@ alter publication supabase_realtime add table public.tb_workspaces;</pre>
 
       function getPartyStats(partyId) {
         const p = getPartyById(partyId);
-        if (!p) return { opening: 0, purchases: 0, sales: 0, paid: 0, received: 0, balance: 0 };
+        if (!p) return { opening: 0, purchases: 0, sales: 0, paid: 0, received: 0, debitNotes: 0, creditNotes: 0, balance: 0 };
         const opening = Number(p.openingBalance) || 0;
         if (p.group === 'Customer') {
           const sales = state.sales.filter(x => x.partyId === partyId).reduce((s, x) => s + entryTotal(x), 0);
           const received = state.receives.filter(x => x.partyId === partyId).reduce((s, x) => s + (Number(x.amount) || 0), 0);
-          return { opening, sales, received, purchases: 0, paid: 0, balance: opening + sales - received };
+          const creditNotes = (state.creditNotes || []).filter(x => x.partyId === partyId).reduce((s, x) => s + entryTotal(x), 0);
+          return { opening, sales, received, creditNotes, purchases: 0, paid: 0, debitNotes: 0, balance: opening + sales - received - creditNotes };
         } else {
           const purchases = state.purchases.filter(x => x.partyId === partyId).reduce((s, x) => s + entryTotal(x), 0);
           const paid = state.payments.filter(x => x.partyId === partyId).reduce((s, x) => s + (Number(x.amount) || 0), 0);
-          return { opening, purchases, paid, sales: 0, received: 0, balance: opening + purchases - paid };
+          const debitNotes = (state.debitNotes || []).filter(x => x.partyId === partyId).reduce((s, x) => s + entryTotal(x), 0);
+          return { opening, purchases, paid, debitNotes, sales: 0, received: 0, creditNotes: 0, balance: opening + purchases - paid - debitNotes };
         }
       }
 
@@ -4316,6 +5046,11 @@ alter publication supabase_realtime add table public.tb_workspaces;</pre>
         sale: 'Sale Entry',
         payment: 'Payment Against Supplier',
         receive: 'Receive Against Customer',
+        debitnote: 'Debit Note (Supplier)',
+        cashledger: 'Cash Ledger',
+        bankledger: 'Bank Ledger',
+        bankrecon: 'Bank Reconciliation',
+        creditnote: 'Credit Note (Customer)',
         parties: 'Customers & Suppliers',
         stock: 'Stock Summary',
         tax: 'Tax Ledger (GST)',
@@ -4470,7 +5205,11 @@ alter publication supabase_realtime add table public.tb_workspaces;</pre>
       }
 
       function updateFormGrandTotal(containerId, kind) {
-        const taxable = readLineRows(containerId).reduce((s, it) => s + it.qty * it.rate, 0);
+        const subtotal = readLineRows(containerId).reduce((s, it) => s + it.qty * it.rate, 0);
+        const dTypeEl = document.getElementById(kind === 'purchase' ? 'purDiscountType' : 'salDiscountType');
+        const dValEl = document.getElementById(kind === 'purchase' ? 'purDiscountVal' : 'salDiscountVal');
+        const discountAmt = computeDiscount(subtotal, dTypeEl ? dTypeEl.value : 'FLAT', dValEl ? dValEl.value : 0);
+        const taxable = Math.max(0, Math.round((subtotal - discountAmt) * 100) / 100);
         const typeEl = document.getElementById(kind === 'purchase' ? 'purTaxType' : 'salTaxType');
         const rateEl = document.getElementById(kind === 'purchase' ? 'purTaxRate' : 'salTaxRate');
         const prevEl = document.getElementById(kind === 'purchase' ? 'purTaxPreview' : 'salTaxPreview');
@@ -4483,9 +5222,30 @@ alter publication supabase_realtime add table public.tb_workspaces;</pre>
           let split = 'GST: ' + fmtINR(0);
           if (t.type === 'CGST_SGST' && t.rate > 0) split = `CGST (${t.rate/2}%): ${fmtINR(t.cgst)} + SGST (${t.rate/2}%): ${fmtINR(t.sgst)}`;
           else if (t.type === 'IGST' && t.rate > 0) split = `IGST (${t.rate}%): ${fmtINR(t.igst)}`;
+          const discTxt = discountAmt > 0 ? `Subtotal: ${fmtINR(subtotal)} | Disc: −${fmtINR(discountAmt)} | ` : '';
+          prevEl.textContent = `${discTxt}Taxable: ${fmtINR(t.taxable)} | ${split}`;
+        }
+        if (gtEl) gtEl.textContent = fmtINR(t.grandTotal);
+      }
+
+      function updateNoteTotal(kind) {
+        const amt = Number(document.getElementById(kind === 'dn' ? 'dnAmount' : 'cnAmount').value) || 0;
+        const typeEl = document.getElementById(kind === 'dn' ? 'dnTaxType' : 'cnTaxType');
+        const rateEl = document.getElementById(kind === 'dn' ? 'dnTaxRate' : 'cnTaxRate');
+        const prevEl = document.getElementById(kind === 'dn' ? 'dnTaxPreview' : 'cnTaxPreview');
+        const gtEl = document.getElementById(kind === 'dn' ? 'dnGrandTotal' : 'cnGrandTotal');
+        const taxType = typeEl ? typeEl.value : 'NONE';
+        const taxRate = rateEl ? Number(rateEl.value) || 0 : 0;
+        if (rateEl) rateEl.disabled = (taxType === 'NONE');
+        const t = computeTax(amt, taxType, taxRate);
+        if (prevEl) {
+          let split = 'GST: ' + fmtINR(0);
+          if (t.type === 'CGST_SGST' && t.rate > 0) split = `CGST (${t.rate/2}%): ${fmtINR(t.cgst)} + SGST (${t.rate/2}%): ${fmtINR(t.sgst)}`;
+          else if (t.type === 'IGST' && t.rate > 0) split = `IGST (${t.rate}%): ${fmtINR(t.igst)}`;
           prevEl.textContent = `Taxable: ${fmtINR(t.taxable)} | ${split}`;
         }
         if (gtEl) gtEl.textContent = fmtINR(t.grandTotal);
+        return t.grandTotal;
       }
 
       // ---------- Dropdowns & Balance Callouts ----------
@@ -4494,8 +5254,10 @@ alter publication supabase_realtime add table public.tb_workspaces;</pre>
         const customers = state.parties.filter(p => p.group === 'Customer').sort((a,b) => a.name.localeCompare(b.name));
         fillSelect('purSupplier', suppliers, 'Select Supplier');
         fillSelect('paySupplier', suppliers, 'Select Supplier');
+        fillSelect('dnSupplier', suppliers, 'Select Supplier');
         fillSelect('salCustomer', customers, 'Select Customer');
         fillSelect('rcvCustomer', customers, 'Select Customer');
+        fillSelect('cnCustomer', customers, 'Select Customer');
 
         const repParty = document.getElementById('repParty');
         if (repParty) {
@@ -4515,7 +5277,7 @@ alter publication supabase_realtime add table public.tb_workspaces;</pre>
             else if (allSorted.length) repParty.value = allSorted[0].id;
           } else {
             if (repPartyLabel) repPartyLabel.textContent = 'Party';
-            const relevant = (currentReportTab === 'purchase' || currentReportTab === 'payment') ? suppliers : customers;
+            const relevant = (currentReportTab === 'purchase' || currentReportTab === 'payment' || currentReportTab === 'debitnote') ? suppliers : customers;
             repParty.innerHTML = '<option value="">All Parties</option>' + relevant.map(p => `<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('');
             if (relevant.some(p => p.id === prev)) repParty.value = prev;
           }
@@ -4563,10 +5325,328 @@ alter publication supabase_realtime add table public.tb_workspaces;</pre>
           document.getElementById('rcvCurrentBal').textContent = fmtINR(bal);
           document.getElementById('rcvAfterBal').textContent = fmtINR(bal - amt);
         } else rcvBox.style.display = 'none';
+
+        const dnSup = document.getElementById('dnSupplier') ? document.getElementById('dnSupplier').value : '';
+        const dnBox = document.getElementById('dnBalBox');
+        if (dnBox) {
+          if (dnSup) {
+            const bal = getPartyStats(dnSup).balance;
+            const tot = updateNoteTotal('dn');
+            dnBox.style.display = 'flex';
+            document.getElementById('dnCurrentBal').textContent = fmtINR(bal);
+            document.getElementById('dnAfterBal').textContent = fmtINR(bal - tot);
+          } else dnBox.style.display = 'none';
+        }
+
+        const cnCus = document.getElementById('cnCustomer') ? document.getElementById('cnCustomer').value : '';
+        const cnBox = document.getElementById('cnBalBox');
+        if (cnBox) {
+          if (cnCus) {
+            const bal = getPartyStats(cnCus).balance;
+            const tot = updateNoteTotal('cn');
+            cnBox.style.display = 'flex';
+            document.getElementById('cnCurrentBal').textContent = fmtINR(bal);
+            document.getElementById('cnAfterBal').textContent = fmtINR(bal - tot);
+          } else cnBox.style.display = 'none';
+        }
+      }
+
+      // ---------- Cash Ledger, Bank Ledger & Bank Reconciliation ----------
+      function ensureCashBankState() {
+        if (!state.cashBank || typeof state.cashBank !== 'object') {
+          state.cashBank = { openingCash: 0, openingBank: 0, bankName: '', statementBalance: 0, asOfDate: todayDMY() };
+        }
+        if (!Array.isArray(state.cashBankEntries)) state.cashBankEntries = [];
+        if (!state.bankRecon || typeof state.bankRecon !== 'object') state.bankRecon = {};
+      }
+
+      function buildCashRows() {
+        ensureCashBankState();
+        const rows = [];
+        (state.receives || []).filter(x => (x.mode || 'Cash') === 'Cash').forEach(x => {
+          rows.push({ id: x.id, manual: false, date: x.date, refNo: x.refNo, source: 'Receive', desc: getPartyName(x.partyId) + (x.notes ? ' • ' + x.notes : ''), inAmt: Number(x.amount) || 0, outAmt: 0 });
+        });
+        (state.payments || []).filter(x => (x.mode || 'Cash') === 'Cash').forEach(x => {
+          rows.push({ id: x.id, manual: false, date: x.date, refNo: x.refNo, source: 'Payment', desc: getPartyName(x.partyId) + (x.notes ? ' • ' + x.notes : ''), inAmt: 0, outAmt: Number(x.amount) || 0 });
+        });
+        state.cashBankEntries.forEach(x => {
+          if (x.book === 'cash' || x.type === 'CONTRA_WITHDRAW' || x.type === 'CONTRA_DEPOSIT') {
+            const isIn = (x.book === 'cash' && x.type === 'IN') || x.type === 'CONTRA_WITHDRAW';
+            const srcLabel = (x.type === 'CONTRA_WITHDRAW' || x.type === 'CONTRA_DEPOSIT') ? 'Contra' : 'Manual';
+            rows.push({ id: x.id, manual: true, date: x.date, refNo: x.refNo || 'CSH', source: srcLabel, desc: x.notes || srcLabel, inAmt: isIn ? (Number(x.amount) || 0) : 0, outAmt: isIn ? 0 : (Number(x.amount) || 0) });
+          }
+        });
+        rows.sort((a, b) => dmyToNum(a.date) - dmyToNum(b.date));
+        let running = Number(state.cashBank.openingCash) || 0;
+        return rows.map(r => { running = running + r.inAmt - r.outAmt; return { ...r, balance: running }; });
+      }
+
+      function buildBankRows() {
+        ensureCashBankState();
+        const rows = [];
+        (state.receives || []).filter(x => (x.mode || 'Cash') !== 'Cash').forEach(x => {
+          rows.push({ id: x.id, manual: false, date: x.date, refNo: x.refNo, mode: x.mode || 'Bank Transfer', desc: getPartyName(x.partyId) + (x.notes ? ' • ' + x.notes : ''), inAmt: Number(x.amount) || 0, outAmt: 0 });
+        });
+        (state.payments || []).filter(x => (x.mode || 'Cash') !== 'Cash').forEach(x => {
+          rows.push({ id: x.id, manual: false, date: x.date, refNo: x.refNo, mode: x.mode || 'Bank Transfer', desc: getPartyName(x.partyId) + (x.notes ? ' • ' + x.notes : ''), inAmt: 0, outAmt: Number(x.amount) || 0 });
+        });
+        state.cashBankEntries.forEach(x => {
+          if (x.book === 'bank' || x.type === 'CONTRA_DEPOSIT' || x.type === 'CONTRA_WITHDRAW') {
+            const isIn = (x.book === 'bank' && x.type === 'IN') || x.type === 'CONTRA_DEPOSIT';
+            const modeLabel = (x.type === 'CONTRA_DEPOSIT' || x.type === 'CONTRA_WITHDRAW') ? 'Manual' : 'Manual';
+            rows.push({ id: x.id, manual: true, date: x.date, refNo: x.refNo || 'BNK', mode: modeLabel, desc: x.notes || 'Manual entry', inAmt: isIn ? (Number(x.amount) || 0) : 0, outAmt: isIn ? 0 : (Number(x.amount) || 0) });
+          }
+        });
+        rows.sort((a, b) => dmyToNum(a.date) - dmyToNum(b.date));
+        let running = Number(state.cashBank.openingBank) || 0;
+        return rows.map(r => { running = running + r.inAmt - r.outAmt; return { ...r, balance: running }; });
+      }
+
+      function renderCashLedger() {
+        const body = document.getElementById('cashLedgerBody'); if (!body) return;
+        ensureCashBankState();
+        const openCash = Number(state.cashBank.openingCash) || 0;
+        const all = buildCashRows();
+        const totIn = all.reduce((s, r) => s + r.inAmt, 0);
+        const totOut = all.reduce((s, r) => s + r.outAmt, 0);
+        const closeCash = openCash + totIn - totOut;
+        document.getElementById('cashKpiOpen').textContent = fmtINR(openCash);
+        document.getElementById('cashKpiIn').textContent = fmtINR(totIn);
+        document.getElementById('cashKpiOut').textContent = fmtINR(totOut);
+        document.getElementById('cashKpiClose').textContent = fmtINR(closeCash);
+
+        const fromVal = dmyToNum(document.getElementById('cashFrom').value);
+        const toVal = dmyToNum(document.getElementById('cashTo').value);
+        const q = (document.getElementById('cashSearch').value || '').trim().toLowerCase();
+        const filtered = all.filter(r => {
+          const dn = dmyToNum(r.date);
+          if (fromVal && dn < fromVal) return false;
+          if (toVal && dn > toVal) return false;
+          if (q && ![r.date, r.refNo, r.source, r.desc].join(' ').toLowerCase().includes(q)) return false;
+          return true;
+        });
+
+        const foot = document.getElementById('cashLedgerFoot');
+        if (!filtered.length) {
+          body.innerHTML = '<tr><td colspan="8" class="empty-state">No cash entries found.</td></tr>';
+          foot.innerHTML = ''; return;
+        }
+        let sIn = 0, sOut = 0;
+        body.innerHTML = filtered.map(r => {
+          sIn += r.inAmt; sOut += r.outAmt;
+          return `<tr>
+            <td>${esc(r.date)}</td>
+            <td class="fw-700">${esc(r.refNo)}</td>
+            <td><span class="badge ${r.source === 'Receive' ? 'badge-receive' : (r.source === 'Payment' ? 'badge-payment' : 'badge-credit')}">${esc(r.source)}</span></td>
+            <td>${esc(r.desc)}</td>
+            <td class="num text-green">${r.inAmt ? fmtINR(r.inAmt) : '—'}</td>
+            <td class="num text-danger">${r.outAmt ? fmtINR(r.outAmt) : '—'}</td>
+            <td class="num fw-700">${fmtINR(r.balance)}</td>
+            <td>${r.manual ? `<button type="button" class="btn btn-danger btn-sm" data-del-cb="${esc(r.id)}">Del</button>` : '<span class="helper-hint">Auto</span>'}</td>
+          </tr>`;
+        }).join('');
+        foot.innerHTML = `<tr class="tfoot-row"><td colspan="4">Total (${filtered.length} entries)</td><td class="num">${fmtINR(sIn)}</td><td class="num">${fmtINR(sOut)}</td><td class="num">${fmtINR(closeCash)}</td><td></td></tr>`;
+      }
+
+      function renderBankLedger() {
+        const body = document.getElementById('bankLedgerBody'); if (!body) return;
+        ensureCashBankState();
+        const openBank = Number(state.cashBank.openingBank) || 0;
+        const all = buildBankRows();
+        const totIn = all.reduce((s, r) => s + r.inAmt, 0);
+        const totOut = all.reduce((s, r) => s + r.outAmt, 0);
+        const closeBank = openBank + totIn - totOut;
+        document.getElementById('bankKpiOpen').textContent = fmtINR(openBank);
+        document.getElementById('bankNameMeta').textContent = state.cashBank.bankName || 'Bank Account';
+        document.getElementById('bankKpiIn').textContent = fmtINR(totIn);
+        document.getElementById('bankKpiOut').textContent = fmtINR(totOut);
+        document.getElementById('bankKpiClose').textContent = fmtINR(closeBank);
+
+        const fromVal = dmyToNum(document.getElementById('bankFrom').value);
+        const toVal = dmyToNum(document.getElementById('bankTo').value);
+        const mFilter = document.getElementById('bankModeFilter').value;
+        const q = (document.getElementById('bankSearch').value || '').trim().toLowerCase();
+        const filtered = all.filter(r => {
+          const dn = dmyToNum(r.date);
+          if (fromVal && dn < fromVal) return false;
+          if (toVal && dn > toVal) return false;
+          if (mFilter && r.mode !== mFilter) return false;
+          if (q && ![r.date, r.refNo, r.mode, r.desc].join(' ').toLowerCase().includes(q)) return false;
+          return true;
+        });
+
+        const foot = document.getElementById('bankLedgerFoot');
+        if (!filtered.length) {
+          body.innerHTML = '<tr><td colspan="8" class="empty-state">No bank entries found.</td></tr>';
+          foot.innerHTML = ''; return;
+        }
+        let sIn = 0, sOut = 0;
+        body.innerHTML = filtered.map(r => {
+          sIn += r.inAmt; sOut += r.outAmt;
+          return `<tr>
+            <td>${esc(r.date)}</td>
+            <td class="fw-700">${esc(r.refNo)}</td>
+            <td><span class="badge badge-payment">${esc(r.mode)}</span></td>
+            <td>${esc(r.desc)}</td>
+            <td class="num text-green">${r.inAmt ? fmtINR(r.inAmt) : '—'}</td>
+            <td class="num text-danger">${r.outAmt ? fmtINR(r.outAmt) : '—'}</td>
+            <td class="num fw-700">${fmtINR(r.balance)}</td>
+            <td>${r.manual ? `<button type="button" class="btn btn-danger btn-sm" data-del-cb="${esc(r.id)}">Del</button>` : '<span class="helper-hint">Auto</span>'}</td>
+          </tr>`;
+        }).join('');
+        foot.innerHTML = `<tr class="tfoot-row"><td colspan="4">Total (${filtered.length} entries)</td><td class="num">${fmtINR(sIn)}</td><td class="num">${fmtINR(sOut)}</td><td class="num">${fmtINR(closeBank)}</td><td></td></tr>`;
+      }
+
+      function renderBankRecon() {
+        const body = document.getElementById('brsTableBody'); if (!body) return;
+        ensureCashBankState();
+        const openBank = Number(state.cashBank.openingBank) || 0;
+        const all = buildBankRows();
+        const bookBal = openBank + all.reduce((s, r) => s + r.inAmt - r.outAmt, 0);
+
+        let unrecDep = 0, unrecDepCnt = 0, unrecWit = 0, unrecWitCnt = 0;
+        all.forEach(r => {
+          const rec = state.bankRecon[r.id];
+          const cleared = Boolean(rec && rec.cleared);
+          if (!cleared) {
+            if (r.inAmt > 0) { unrecDep += r.inAmt; unrecDepCnt++; }
+            if (r.outAmt > 0) { unrecWit += r.outAmt; unrecWitCnt++; }
+          }
+        });
+        const expectedBank = bookBal - unrecDep + unrecWit;
+        const stmtInp = document.getElementById('brsStmtBal');
+        const asOfInp = document.getElementById('brsAsOf');
+        if (document.activeElement !== stmtInp) stmtInp.value = state.cashBank.statementBalance || '';
+        if (document.activeElement !== asOfInp) asOfInp.value = state.cashBank.asOfDate || todayDMY();
+        const stmtBal = Number(state.cashBank.statementBalance) || 0;
+        const diff = Math.round((stmtBal - expectedBank) * 100) / 100;
+
+        document.getElementById('brsBookBal').textContent = fmtINR(bookBal);
+        document.getElementById('brsUnrecDep').textContent = fmtINR(unrecDep);
+        document.getElementById('brsUnrecDepCnt').textContent = unrecDepCnt + ' pending deposit' + (unrecDepCnt === 1 ? '' : 's');
+        document.getElementById('brsUnrecWit').textContent = fmtINR(unrecWit);
+        document.getElementById('brsUnrecWitCnt').textContent = unrecWitCnt + ' pending withdrawal' + (unrecWitCnt === 1 ? '' : 's');
+        document.getElementById('brsExpectedBal').textContent = fmtINR(expectedBank);
+        document.getElementById('brsDiffVal').textContent = fmtINR(diff);
+        document.getElementById('brsDiffMeta').textContent = 'Expected bank balance: ' + fmtINR(expectedBank);
+
+        const diffCard = document.getElementById('brsDiffCard');
+        const badge = document.getElementById('brsMatchBadge');
+        if (Math.abs(diff) < 0.01) {
+          diffCard.className = 'kpi-card green';
+          badge.className = 'badge badge-sale';
+          badge.textContent = 'Reconciled (Balanced)';
+        } else {
+          diffCard.className = 'kpi-card danger';
+          badge.className = 'badge badge-low';
+          badge.textContent = 'Mismatch: ' + fmtINR(diff);
+        }
+
+        const stFilter = document.getElementById('brsStatusFilter').value;
+        const filtered = all.filter(r => {
+          const cleared = Boolean(state.bankRecon[r.id] && state.bankRecon[r.id].cleared);
+          if (stFilter === 'pending' && cleared) return false;
+          if (stFilter === 'cleared' && !cleared) return false;
+          return true;
+        });
+
+        if (!filtered.length) {
+          body.innerHTML = '<tr><td colspan="8" class="empty-state">No bank transactions to reconcile.</td></tr>';
+          return;
+        }
+        body.innerHTML = filtered.map(r => {
+          const rec = state.bankRecon[r.id] || { cleared: false, clearanceDate: '' };
+          return `<tr>
+            <td style="text-align:center;"><input type="checkbox" data-brs-toggle="${esc(r.id)}" ${rec.cleared ? 'checked' : ''} style="width:18px; height:18px; cursor:pointer;" /></td>
+            <td>${esc(r.date)}</td>
+            <td class="fw-700">${esc(r.refNo)}</td>
+            <td><span class="badge badge-payment">${esc(r.mode)}</span></td>
+            <td>${esc(r.desc)}</td>
+            <td class="num text-green">${r.inAmt ? fmtINR(r.inAmt) : '—'}</td>
+            <td class="num text-danger">${r.outAmt ? fmtINR(r.outAmt) : '—'}</td>
+            <td><input type="text" class="input" data-brs-date="${esc(r.id)}" value="${esc(rec.clearanceDate || '')}" placeholder="dd/mm/yyyy" maxlength="10" style="min-height:32px; padding:4px 8px; width:112px;" /></td>
+          </tr>`;
+        }).join('');
+      }
+
+      function exportSimpleTablePdf(title, filename, cols, rows, totalRow, summaryLine) {
+        if (!rows.length) { toast('No rows to export.', 'info'); return; }
+        const PAGE_W = 842, PAGE_H = 595, MARGIN = 32;
+        const TABLE_W = cols.reduce((s, c) => s + c.w, 0);
+        const rowsFirst = 19, rowsNext = 23;
+        const chunks = [rows.slice(0, rowsFirst)];
+        for (let i = rowsFirst; i < rows.length; i += rowsNext) chunks.push(rows.slice(i, i + rowsNext));
+        function trunc(str, colW, fs) {
+          const clean = String(str == null ? '' : str).replace(/[^\x20-\x7E]/g, ' ');
+          const m = Math.max(4, Math.floor((colW - 10) / (fs * 0.5)));
+          return clean.length > m ? clean.slice(0, m - 2) + '..' : clean;
+        }
+        const objs = [];
+        function addObj(b) { objs.push(b); return objs.length; }
+        const catId = addObj(''), pgsId = addObj('');
+        const f1 = addObj('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>');
+        const f2 = addObj('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>');
+        const pIds = [];
+        chunks.forEach((ch, pi) => {
+          const ops = [];
+          const txt = (x, y, s, sz, b) => ops.push(`BT /${b ? 'F2' : 'F1'} ${sz} Tf 1 0 0 1 ${x.toFixed(1)} ${y.toFixed(1)} Tm (${pdfEsc(s)}) Tj ET`);
+          const txtR = (xr, y, s, sz, b) => { const c = String(s || '').replace(/[^\x20-\x7E]/g, ' '); txt(Math.max(MARGIN + 2, xr - c.length * sz * (b ? 0.54 : 0.5)), y, c, sz, b); };
+          const rect = (x, y, w, h, sg, fr) => { if (fr) ops.push(`${fr} rg ${x.toFixed(1)} ${y.toFixed(1)} ${w.toFixed(1)} ${h.toFixed(1)} re f`); if (sg !== null) ops.push(`${sg} G 0.5 w ${x.toFixed(1)} ${y.toFixed(1)} ${w.toFixed(1)} ${h.toFixed(1)} re S`); };
+          let y = PAGE_H - 34;
+          ops.push('0.059 0.463 0.431 rg');
+          txt(MARGIN, y, bizInfo.name || 'TRADEBOOK Trading Co.', 14, true);
+          txtR(PAGE_W - MARGIN, y, title + (pi ? ' (contd.)' : ''), 12.5, true);
+          y -= 14; ops.push('0.35 0.35 0.35 rg');
+          txt(MARGIN, y, 'TRADEBOOK by Monuj Kumar', 8.5, false);
+          txtR(PAGE_W - MARGIN, y, 'Generated: ' + todayDMY(), 8, false);
+          y -= 8; ops.push(`0.059 0.463 0.431 RG 1.4 w ${MARGIN} ${y} m ${MARGIN + TABLE_W} ${y} l S`);
+          y -= 12;
+          if (pi === 0 && summaryLine) {
+            rect(MARGIN, y - 16, TABLE_W, 18, '0.82', '0.941 0.992 0.980');
+            ops.push('0.067 0.369 0.349 rg');
+            txt(MARGIN + 8, y - 10.5, summaryLine, 8.2, true);
+            y -= 26;
+          }
+          const thY = y - 21;
+          rect(MARGIN, thY, TABLE_W, 21, '0.65', '0.059 0.463 0.431');
+          ops.push('1 1 1 rg');
+          let cx = MARGIN;
+          cols.forEach(c => { if (c.align === 'r') txtR(cx + c.w - 6, thY + 7, c.label, 8, true); else txt(cx + 6, thY + 7, c.label, 8, true); cx += c.w; });
+          y = thY; ops.push('0 0 0 rg');
+          ch.forEach((r, ri) => {
+            y -= 18;
+            rect(MARGIN, y, TABLE_W, 18, '0.85', ri % 2 === 1 ? '0.973 0.980 0.988' : null);
+            let x = MARGIN;
+            cols.forEach((c, ci) => { const ct = trunc(r[ci], c.w, 8); if (c.align === 'r') txtR(x + c.w - 6, y + 6, ct, 8, false); else txt(x + 6, y + 6, ct, 8, false); x += c.w; });
+          });
+          if (pi === chunks.length - 1 && totalRow) {
+            y -= 21;
+            rect(MARGIN, y, TABLE_W, 21, '0.65', '0.941 0.992 0.980');
+            ops.push('0.067 0.369 0.349 rg');
+            let x = MARGIN;
+            cols.forEach((c, ci) => { const ct = trunc(totalRow[ci], c.w, 8.2); if (c.align === 'r') txtR(x + c.w - 6, y + 7, ct, 8.2, true); else txt(x + 6, y + 7, ct, 8.2, true); x += c.w; });
+          }
+          ops.push('0.45 0.45 0.45 rg');
+          txt(MARGIN, 18, 'Generated by TRADEBOOK by Monuj Kumar', 7.5, false);
+          txtR(PAGE_W - MARGIN, 18, 'Page ' + (pi + 1) + ' of ' + chunks.length, 7.5, false);
+          const stream = ops.join('\n');
+          const cId = addObj(`<< /Length ${stream.length} >>\nstream\n${stream}\nendstream`);
+          pIds.push(addObj(`<< /Type /Page /Parent ${pgsId} 0 R /MediaBox [0 0 ${PAGE_W} ${PAGE_H}] /Resources << /Font << /F1 ${f1} 0 R /F2 ${f2} 0 R >> >> /Contents ${cId} 0 R >>`));
+        });
+        objs[catId - 1] = `<< /Type /Catalog /Pages ${pgsId} 0 R >>`;
+        objs[pgsId - 1] = `<< /Type /Pages /Kids [${pIds.map(i => i + ' 0 R').join(' ')}] /Count ${pIds.length} >>`;
+        let pdf = '%PDF-1.4\n'; const offs = [0];
+        objs.forEach((b, i) => { offs.push(pdf.length); pdf += `${i + 1} 0 obj\n${b}\nendobj\n`; });
+        const xref = pdf.length;
+        pdf += `xref\n0 ${objs.length + 1}\n0000000000 65535 f \n`;
+        for (let i = 1; i < offs.length; i++) pdf += String(offs[i]).padStart(10, '0') + ' 00000 n \n';
+        pdf += `trailer\n<< /Size ${objs.length + 1} /Root ${catId} 0 R >>\nstartxref\n${xref}\n%%EOF`;
+        downloadFile(pdf, filename, 'application/pdf');
       }
 
       // ---------- Renderers ----------
       function renderAll() {
+        if (typeof applyFeatureFlags === 'function') applyFeatureFlags();
         populateDropdowns();
         updatePartyBalanceCallouts();
         updateAuthUI();
@@ -4574,6 +5654,9 @@ alter publication supabase_realtime add table public.tb_workspaces;</pre>
         renderEntryLists();
         renderParties();
         renderStock();
+        renderCashLedger();
+        renderBankLedger();
+        renderBankRecon();
         renderTaxLedger();
         renderReports();
         updateSyncLabels();
@@ -4602,6 +5685,8 @@ alter publication supabase_realtime add table public.tb_workspaces;</pre>
         state.sales.forEach(x => all.push({ date: x.date, type: 'Sale', badge: 'badge-sale', party: getPartyName(x.partyId), amount: entryTotal(x) }));
         state.payments.forEach(x => all.push({ date: x.date, type: 'Payment', badge: 'badge-payment', party: getPartyName(x.partyId), amount: Number(x.amount) || 0 }));
         state.receives.forEach(x => all.push({ date: x.date, type: 'Receive', badge: 'badge-receive', party: getPartyName(x.partyId), amount: Number(x.amount) || 0 }));
+        (state.debitNotes || []).forEach(x => all.push({ date: x.date, type: 'Debit Note', badge: 'badge-debit', party: getPartyName(x.partyId), amount: entryTotal(x) }));
+        (state.creditNotes || []).forEach(x => all.push({ date: x.date, type: 'Credit Note', badge: 'badge-credit', party: getPartyName(x.partyId), amount: entryTotal(x) }));
         all.sort((a, b) => dmyToNum(b.date) - dmyToNum(a.date));
 
         const recentEl = document.getElementById('recentTxBody');
@@ -4720,6 +5805,44 @@ alter publication supabase_realtime add table public.tb_workspaces;</pre>
             </div></td>
           </tr>
         `).join('') : '<tr><td colspan="7" class="empty-state">No receives recorded yet.</td></tr>';
+
+        const dnBody = document.getElementById('debitNoteListBody');
+        if (dnBody) {
+          const dnSorted = [...(state.debitNotes || [])].sort((a,b) => dmyToNum(b.date) - dmyToNum(a.date));
+          dnBody.innerHTML = dnSorted.length ? dnSorted.map(x => `
+            <tr>
+              <td>${esc(x.date)}</td>
+              <td class="fw-700">${esc(x.refNo)}</td>
+              <td>${esc(getPartyName(x.partyId))}</td>
+              <td class="muted">${esc(x.origRef || '—')}</td>
+              <td>${esc(x.reason || '—')}</td>
+              <td class="num fw-700" style="color:#86198f;">${fmtINR(entryTotal(x))}</td>
+              <td><div class="actions-cell">
+                <button class="btn btn-outline btn-sm" data-edit-entry="debitNotes" data-edit-id="${esc(x.id)}">Edit</button>
+                <button class="btn btn-danger btn-sm" data-del-type="debitNotes" data-del-id="${esc(x.id)}">Delete</button>
+              </div></td>
+            </tr>
+          `).join('') : '<tr><td colspan="7" class="empty-state">No debit notes recorded yet.</td></tr>';
+        }
+
+        const cnBody = document.getElementById('creditNoteListBody');
+        if (cnBody) {
+          const cnSorted = [...(state.creditNotes || [])].sort((a,b) => dmyToNum(b.date) - dmyToNum(a.date));
+          cnBody.innerHTML = cnSorted.length ? cnSorted.map(x => `
+            <tr>
+              <td>${esc(x.date)}</td>
+              <td class="fw-700">${esc(x.refNo)}</td>
+              <td>${esc(getPartyName(x.partyId))}</td>
+              <td class="muted">${esc(x.origRef || '—')}</td>
+              <td>${esc(x.reason || '—')}</td>
+              <td class="num fw-700" style="color:#3730a3;">${fmtINR(entryTotal(x))}</td>
+              <td><div class="actions-cell">
+                <button class="btn btn-outline btn-sm" data-edit-entry="creditNotes" data-edit-id="${esc(x.id)}">Edit</button>
+                <button class="btn btn-danger btn-sm" data-del-type="creditNotes" data-del-id="${esc(x.id)}">Delete</button>
+              </div></td>
+            </tr>
+          `).join('') : '<tr><td colspan="7" class="empty-state">No credit notes recorded yet.</td></tr>';
+        }
       }
 
       // ---------- Entry Edit Helpers ----------
@@ -4732,6 +5855,8 @@ alter publication supabase_realtime add table public.tb_workspaces;</pre>
           document.getElementById('purDate').value = entry.date;
           document.getElementById('purRef').value = entry.refNo;
           document.getElementById('purSupplier').value = entry.partyId;
+          document.getElementById('purDiscountType').value = entry.discountType || 'FLAT';
+          document.getElementById('purDiscountVal').value = entry.discountValue || 0;
           document.getElementById('purTaxType').value = entry.taxType || 'NONE';
           document.getElementById('purTaxRate').value = String(entry.taxRate || 0);
           document.getElementById('purNotes').value = entry.notes || '';
@@ -4748,6 +5873,8 @@ alter publication supabase_realtime add table public.tb_workspaces;</pre>
           document.getElementById('salDate').value = entry.date;
           document.getElementById('salRef').value = entry.refNo;
           document.getElementById('salCustomer').value = entry.partyId;
+          document.getElementById('salDiscountType').value = entry.discountType || 'FLAT';
+          document.getElementById('salDiscountVal').value = entry.discountValue || 0;
           document.getElementById('salTaxType').value = entry.taxType || 'NONE';
           document.getElementById('salTaxRate').value = String(entry.taxRate || 0);
           document.getElementById('salNotes').value = entry.notes || '';
@@ -4787,6 +5914,42 @@ alter publication supabase_realtime add table public.tb_workspaces;</pre>
           document.getElementById('receiveEditBanner').classList.add('show');
           updatePartyBalanceCallouts();
           window.scrollTo({ top: 0, behavior: 'smooth' });
+        } else if (type === 'debitNotes') {
+          document.getElementById('dnEditId').value = entry.id;
+          document.getElementById('dnDate').value = entry.date;
+          document.getElementById('dnRef').value = entry.refNo;
+          document.getElementById('dnSupplier').value = entry.partyId;
+          document.getElementById('dnOrigRef').value = entry.origRef || '';
+          document.getElementById('dnReason').value = entry.reason || 'Purchase Return';
+          document.getElementById('dnAmount').value = entry.amount;
+          document.getElementById('dnTaxType').value = entry.taxType || 'NONE';
+          document.getElementById('dnTaxRate').value = String(entry.taxRate || 0);
+          document.getElementById('dnNotes').value = entry.notes || '';
+          document.getElementById('dnFormTitle').textContent = 'Edit Debit Note (' + entry.refNo + ')';
+          document.getElementById('dnSubmitBtn').textContent = 'Update Debit Note';
+          document.getElementById('dnEditBannerText').textContent = 'Editing ' + entry.refNo;
+          document.getElementById('dnEditBanner').classList.add('show');
+          updateNoteTotal('dn');
+          updatePartyBalanceCallouts();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        } else if (type === 'creditNotes') {
+          document.getElementById('cnEditId').value = entry.id;
+          document.getElementById('cnDate').value = entry.date;
+          document.getElementById('cnRef').value = entry.refNo;
+          document.getElementById('cnCustomer').value = entry.partyId;
+          document.getElementById('cnOrigRef').value = entry.origRef || '';
+          document.getElementById('cnReason').value = entry.reason || 'Sales Return';
+          document.getElementById('cnAmount').value = entry.amount;
+          document.getElementById('cnTaxType').value = entry.taxType || 'NONE';
+          document.getElementById('cnTaxRate').value = String(entry.taxRate || 0);
+          document.getElementById('cnNotes').value = entry.notes || '';
+          document.getElementById('cnFormTitle').textContent = 'Edit Credit Note (' + entry.refNo + ')';
+          document.getElementById('cnSubmitBtn').textContent = 'Update Credit Note';
+          document.getElementById('cnEditBannerText').textContent = 'Editing ' + entry.refNo;
+          document.getElementById('cnEditBanner').classList.add('show');
+          updateNoteTotal('cn');
+          updatePartyBalanceCallouts();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
         }
       }
 
@@ -4795,6 +5958,8 @@ alter publication supabase_realtime add table public.tb_workspaces;</pre>
         document.getElementById('purEditId').value = '';
         document.getElementById('purDate').value = todayDMY();
         document.getElementById('purRef').value = nextRef('PUR', state.purchases);
+        document.getElementById('purDiscountType').value = 'FLAT';
+        document.getElementById('purDiscountVal').value = '0';
         document.getElementById('purTaxType').value = 'CGST_SGST';
         document.getElementById('purTaxRate').value = '0';
         document.getElementById('purchaseLines').innerHTML = '';
@@ -4810,6 +5975,8 @@ alter publication supabase_realtime add table public.tb_workspaces;</pre>
         document.getElementById('salEditId').value = '';
         document.getElementById('salDate').value = todayDMY();
         document.getElementById('salRef').value = nextRef('SAL', state.sales);
+        document.getElementById('salDiscountType').value = 'FLAT';
+        document.getElementById('salDiscountVal').value = '0';
         document.getElementById('salTaxType').value = 'CGST_SGST';
         document.getElementById('salTaxRate').value = '0';
         document.getElementById('saleLines').innerHTML = '';
@@ -4839,6 +6006,36 @@ alter publication supabase_realtime add table public.tb_workspaces;</pre>
         document.getElementById('receiveFormTitle').textContent = 'Receive Against Customer';
         document.getElementById('receiveSubmitBtn').textContent = 'Save Receive';
         document.getElementById('receiveEditBanner').classList.remove('show');
+        updatePartyBalanceCallouts();
+      }
+
+      function resetDebitNoteForm() {
+        const f = document.getElementById('debitNoteForm'); if (!f) return;
+        f.reset();
+        document.getElementById('dnEditId').value = '';
+        document.getElementById('dnDate').value = todayDMY();
+        document.getElementById('dnRef').value = nextRef('DN', state.debitNotes || []);
+        document.getElementById('dnTaxType').value = 'NONE';
+        document.getElementById('dnTaxRate').value = '0';
+        document.getElementById('dnFormTitle').textContent = 'New Debit Note (Supplier)';
+        document.getElementById('dnSubmitBtn').textContent = 'Save Debit Note';
+        document.getElementById('dnEditBanner').classList.remove('show');
+        updateNoteTotal('dn');
+        updatePartyBalanceCallouts();
+      }
+
+      function resetCreditNoteForm() {
+        const f = document.getElementById('creditNoteForm'); if (!f) return;
+        f.reset();
+        document.getElementById('cnEditId').value = '';
+        document.getElementById('cnDate').value = todayDMY();
+        document.getElementById('cnRef').value = nextRef('CN', state.creditNotes || []);
+        document.getElementById('cnTaxType').value = 'NONE';
+        document.getElementById('cnTaxRate').value = '0';
+        document.getElementById('cnFormTitle').textContent = 'New Credit Note (Customer)';
+        document.getElementById('cnSubmitBtn').textContent = 'Save Credit Note';
+        document.getElementById('cnEditBanner').classList.remove('show');
+        updateNoteTotal('cn');
         updatePartyBalanceCallouts();
       }
 
@@ -4877,7 +6074,7 @@ alter publication supabase_realtime add table public.tb_workspaces;</pre>
         body.innerHTML = list.map(p => {
           const st = getPartyStats(p.id);
           const add = p.group === 'Customer' ? st.sales : st.purchases;
-          const less = p.group === 'Customer' ? st.received : st.paid;
+          const less = p.group === 'Customer' ? (st.received + (st.creditNotes || 0)) : (st.paid + (st.debitNotes || 0));
           sumOpen += st.opening; sumAdd += add; sumLess += less; sumBal += st.balance;
           const col2 = isAll
             ? `<span class="badge ${p.group === 'Customer' ? 'badge-customer' : 'badge-supplier'}">${p.group}</span>`
@@ -5039,7 +6236,7 @@ alter publication supabase_realtime add table public.tb_workspaces;</pre>
         const toVal = dmyToNum(document.getElementById('repTo').value);
         const partyId = document.getElementById('repParty').value;
         const search = (document.getElementById('repSearch').value || '').trim().toLowerCase();
-        const sourceMap = { purchase: state.purchases, sale: state.sales, payment: state.payments, receive: state.receives };
+        const sourceMap = { purchase: state.purchases, sale: state.sales, payment: state.payments, receive: state.receives, debitnote: state.debitNotes || [], creditnote: state.creditNotes || [] };
         return (sourceMap[currentReportTab] || []).slice().sort((a,b) => dmyToNum(b.date) - dmyToNum(a.date)).filter(r => {
           const dn = dmyToNum(r.date);
           if (fromVal && dn < fromVal) return false;
@@ -5089,7 +6286,7 @@ alter publication supabase_realtime add table public.tb_workspaces;</pre>
           body.innerHTML = list.map(p => {
             const st = getPartyStats(p.id);
             const add = p.group === 'Customer' ? st.sales : st.purchases;
-            const less = p.group === 'Customer' ? st.received : st.paid;
+            const less = p.group === 'Customer' ? (st.received + (st.creditNotes || 0)) : (st.paid + (st.debitNotes || 0));
             sOpen += st.opening; sAdd += add; sLess += less;
             if (p.group === 'Customer') sCustClose += st.balance; else sSupClose += st.balance;
             return `<tr>
@@ -5178,6 +6375,15 @@ alter publication supabase_realtime add table public.tb_workspaces;</pre>
             return `<tr><td>${esc(r.date)}</td><td class="fw-700">${esc(r.refNo)}</td><td>${esc(getPartyName(r.partyId))}</td><td>${esc((r.items || []).map(i => i.item + ' (' + fmtQty(i.qty) + ' × ₹' + i.rate + ')').join(', '))}</td><td class="num">${fmtQty(q)}</td><td class="num fw-700">${fmtINR(a)}</td>${currentReportTab === 'sale' ? `<td><div class="actions-cell"><button class="btn btn-primary btn-sm" data-open-invoice="${esc(r.id)}">Invoice</button><button class="btn btn-purchase btn-sm" data-download-invoice-pdf="${esc(r.id)}">PDF</button></div></td>` : ''}</tr>`;
           }).join('');
           foot.innerHTML = `<tr class="tfoot-row"><td colspan="4">Total (${rows.length} entries)</td><td class="num">${fmtQty(sumQ)}</td><td class="num">${fmtINR(sumA)}</td>${currentReportTab === 'sale' ? '<td></td>' : ''}</tr>`;
+        } else if (currentReportTab === 'debitnote' || currentReportTab === 'creditnote') {
+          head.innerHTML = `<tr><th>Date</th><th>Note No</th><th>${currentReportTab === 'debitnote' ? 'Supplier' : 'Customer'}</th><th>Orig. Ref</th><th>Reason</th><th class="num">Taxable</th><th class="num">GST</th><th class="num">Total Amount</th></tr>`;
+          if (!rows.length) { body.innerHTML = '<tr><td colspan="8" class="empty-state">No matching records for selected filters.</td></tr>'; foot.innerHTML = ''; return; }
+          let sumTaxable = 0, sumTax = 0, sumA = 0;
+          body.innerHTML = rows.map(r => {
+            const tx = entryTax(r); sumTaxable += tx.taxable; sumTax += tx.totalTax; sumA += tx.grandTotal;
+            return `<tr><td>${esc(r.date)}</td><td class="fw-700">${esc(r.refNo)}</td><td>${esc(getPartyName(r.partyId))}</td><td class="muted">${esc(r.origRef || '—')}</td><td>${esc(r.reason || '—')}</td><td class="num">${fmtINR(tx.taxable)}</td><td class="num">${fmtINR(tx.totalTax)}</td><td class="num fw-700">${fmtINR(tx.grandTotal)}</td></tr>`;
+          }).join('');
+          foot.innerHTML = `<tr class="tfoot-row"><td colspan="5">Total (${rows.length} notes)</td><td class="num">${fmtINR(sumTaxable)}</td><td class="num">${fmtINR(sumTax)}</td><td class="num">${fmtINR(sumA)}</td></tr>`;
         } else {
           head.innerHTML = `<tr><th>Date</th><th>Ref No</th><th>${currentReportTab === 'payment' ? 'Supplier' : 'Customer'}</th><th>Mode</th><th>Notes</th><th class="num">Amount (${currentReportTab === 'payment' ? 'Reduces Liability' : 'Increases Income'})</th></tr>`;
           if (!rows.length) { body.innerHTML = '<tr><td colspan="6" class="empty-state">No matching records for selected filters.</td></tr>'; foot.innerHTML = ''; return; }
@@ -5198,9 +6404,11 @@ alter publication supabase_realtime add table public.tb_workspaces;</pre>
         if (p.group === 'Customer') {
           state.sales.filter(x => x.partyId === partyId).forEach(x => events.push({ date: x.date, refNo: x.refNo, type: 'Sale', details: (x.items || []).map(i => i.item + ' ' + fmtQty(i.qty) + '×' + i.rate).join(', '), add: entryTotal(x), less: 0 }));
           state.receives.filter(x => x.partyId === partyId).forEach(x => events.push({ date: x.date, refNo: x.refNo, type: 'Receive', details: (x.mode || 'Cash') + (x.notes ? ' • ' + x.notes : ''), add: 0, less: Number(x.amount) || 0 }));
+          (state.creditNotes || []).filter(x => x.partyId === partyId).forEach(x => events.push({ date: x.date, refNo: x.refNo, type: 'Credit Note', details: (x.reason || 'Credit Note') + (x.origRef ? ' (Ref ' + x.origRef + ')' : '') + (x.notes ? ' • ' + x.notes : ''), add: 0, less: entryTotal(x) }));
         } else {
           state.purchases.filter(x => x.partyId === partyId).forEach(x => events.push({ date: x.date, refNo: x.refNo, type: 'Purchase', details: (x.items || []).map(i => i.item + ' ' + fmtQty(i.qty) + '×' + i.rate).join(', '), add: entryTotal(x), less: 0 }));
           state.payments.filter(x => x.partyId === partyId).forEach(x => events.push({ date: x.date, refNo: x.refNo, type: 'Payment', details: (x.mode || 'Cash') + (x.notes ? ' • ' + x.notes : ''), add: 0, less: Number(x.amount) || 0 }));
+          (state.debitNotes || []).filter(x => x.partyId === partyId).forEach(x => events.push({ date: x.date, refNo: x.refNo, type: 'Debit Note', details: (x.reason || 'Debit Note') + (x.origRef ? ' (Ref ' + x.origRef + ')' : '') + (x.notes ? ' • ' + x.notes : ''), add: 0, less: entryTotal(x) }));
         }
         events.sort((a, b) => dmyToNum(a.date) - dmyToNum(b.date));
         let running = Number(p.openingBalance) || 0;
@@ -5525,6 +6733,287 @@ alter publication supabase_realtime add table public.tb_workspaces;</pre>
         };
       }
 
+      function exportCurrentReportPdf() {
+        const fromTxt = (document.getElementById('repFrom').value || '').trim();
+        const toTxt = (document.getElementById('repTo').value || '').trim();
+        const searchTxt = (document.getElementById('repSearch').value || '').trim();
+        const partySel = document.getElementById('repParty');
+        const partyLabel = (partySel && partySel.selectedIndex >= 0 && partySel.value)
+          ? partySel.options[partySel.selectedIndex].text : '';
+
+        let title = 'Report';
+        let cols = []; // { label, w, align: 'l'|'r' }
+        let rows = []; // array of string arrays
+        let totalRow = null;
+        let summaryLines = [];
+        let fileSlug = currentReportTab + '_report';
+
+        if (currentReportTab === 'party_balances') {
+          title = 'All Party Closing Balances Report';
+          fileSlug = 'all_party_closing_balances';
+          const groupFilter = partySel.value;
+          const search = searchTxt.toLowerCase();
+          cols = [
+            { label: 'Party Name', w: 195, align: 'l' },
+            { label: 'Group', w: 72, align: 'l' },
+            { label: 'Phone', w: 92, align: 'l' },
+            { label: 'Opening', w: 100, align: 'r' },
+            { label: 'Sales / Pur (+)', w: 105, align: 'r' },
+            { label: 'Rcv / Paid (-)', w: 105, align: 'r' },
+            { label: 'Closing Bal.', w: 109, align: 'r' }
+          ];
+          const list = state.parties
+            .filter(p => !groupFilter || p.group === groupFilter)
+            .filter(p => !search || [p.name, p.group, p.phone, p.address].join(' ').toLowerCase().includes(search))
+            .sort((a, b) => a.group.localeCompare(b.group) || a.name.localeCompare(b.name));
+          let sOpen = 0, sAdd = 0, sLess = 0, sCust = 0, sSup = 0;
+          list.forEach(p => {
+            const st = getPartyStats(p.id);
+            const add = p.group === 'Customer' ? st.sales : st.purchases;
+            const less = p.group === 'Customer' ? (st.received + (st.creditNotes || 0)) : (st.paid + (st.debitNotes || 0));
+            sOpen += st.opening; sAdd += add; sLess += less;
+            if (p.group === 'Customer') sCust += st.balance; else sSup += st.balance;
+            rows.push([p.name, p.group, p.phone || '-', fmtINRPlain(st.opening), fmtINRPlain(add), fmtINRPlain(less), fmtINRPlain(st.balance)]);
+          });
+          const closeLabel = groupFilter === 'Customer' ? fmtINRPlain(sCust) : groupFilter === 'Supplier' ? fmtINRPlain(sSup) : fmtINRPlain(sCust - sSup) + ' (Net)';
+          totalRow = ['Total (' + list.length + ' parties)', '', '', fmtINRPlain(sOpen), fmtINRPlain(sAdd), fmtINRPlain(sLess), closeLabel];
+          summaryLines.push('Customer Receivable: ' + fmtINRPlain(sCust) + '   |   Supplier Payable: ' + fmtINRPlain(sSup) + '   |   Net Position: ' + fmtINRPlain(sCust - sSup));
+        } else if (currentReportTab === 'party_statement') {
+          const pid = partySel.value;
+          if (!pid) { toast('Select a party first.', 'info'); return; }
+          const st = buildPartyStatement(pid, fromTxt, toTxt, searchTxt);
+          if (!st.party) { toast('Party not found.', 'error'); return; }
+          title = 'Party Statement - ' + st.party.name + ' (' + st.party.group + ')';
+          fileSlug = st.party.name.replace(/[^A-Za-z0-9_-]+/g, '_') + '_statement';
+          cols = [
+            { label: 'Date', w: 74, align: 'l' },
+            { label: 'Ref No', w: 76, align: 'l' },
+            { label: 'Type', w: 80, align: 'l' },
+            { label: 'Details', w: 248, align: 'l' },
+            { label: 'Add (+)', w: 98, align: 'r' },
+            { label: 'Less (-)', w: 98, align: 'r' },
+            { label: 'Balance', w: 104, align: 'r' }
+          ];
+          if (st.openingForPeriod !== 0) {
+            rows.push(['-', 'OPEN', 'Opening', 'Opening Balance', fmtINRPlain(st.openingForPeriod), '-', fmtINRPlain(st.openingForPeriod)]);
+          }
+          st.rows.forEach(r => {
+            rows.push([r.date, r.refNo, r.type, r.details || '-', r.add ? fmtINRPlain(r.add) : '-', r.less ? fmtINRPlain(r.less) : '-', fmtINRPlain(r.balance)]);
+          });
+          totalRow = ['Closing Balance (' + st.rows.length + ' entries)', '', '', '', fmtINRPlain(st.addTotal), fmtINRPlain(st.lessTotal), fmtINRPlain(st.closing)];
+          summaryLines.push('Opening: ' + fmtINRPlain(st.openingForPeriod) + '   |   Total Add: ' + fmtINRPlain(st.addTotal) + '   |   Total Less: ' + fmtINRPlain(st.lessTotal) + '   |   Closing Balance: ' + fmtINRPlain(st.closing));
+        } else if (currentReportTab === 'purchase' || currentReportTab === 'sale') {
+          const isPur = currentReportTab === 'purchase';
+          title = isPur ? 'Purchase Report' : 'Sale Report';
+          fileSlug = currentReportTab + '_report';
+          const list = getFilteredReportRows();
+          cols = [
+            { label: 'Date', w: 76, align: 'l' },
+            { label: 'Ref No', w: 78, align: 'l' },
+            { label: isPur ? 'Supplier' : 'Customer', w: 158, align: 'l' },
+            { label: 'Items (Qty x Rate)', w: 280, align: 'l' },
+            { label: 'Qty', w: 68, align: 'r' },
+            { label: 'Amount', w: 118, align: 'r' }
+          ];
+          let sumQ = 0, sumA = 0;
+          list.forEach(r => {
+            const q = entryQty(r), a = entryTotal(r); sumQ += q; sumA += a;
+            const itemTxt = (r.items || []).map(i => i.item + ' (' + fmtQty(i.qty) + 'x' + i.rate + ')').join(', ');
+            rows.push([r.date, r.refNo, getPartyName(r.partyId), itemTxt || '-', fmtQty(q), fmtINRPlain(a)]);
+          });
+          totalRow = ['Total (' + list.length + ' entries)', '', '', '', fmtQty(sumQ), fmtINRPlain(sumA)];
+        } else if (currentReportTab === 'debitnote' || currentReportTab === 'creditnote') {
+          const isDn = currentReportTab === 'debitnote';
+          title = isDn ? 'Debit Note Report (Suppliers)' : 'Credit Note Report (Customers)';
+          fileSlug = currentReportTab + '_report';
+          const list = getFilteredReportRows();
+          cols = [
+            { label: 'Date', w: 72, align: 'l' },
+            { label: 'Note No', w: 72, align: 'l' },
+            { label: isDn ? 'Supplier' : 'Customer', w: 146, align: 'l' },
+            { label: 'Orig. Ref', w: 74, align: 'l' },
+            { label: 'Reason', w: 118, align: 'l' },
+            { label: 'Taxable', w: 98, align: 'r' },
+            { label: 'GST', w: 92, align: 'r' },
+            { label: 'Total', w: 106, align: 'r' }
+          ];
+          let sTaxable = 0, sTax = 0, sTot = 0;
+          list.forEach(r => {
+            const tx = entryTax(r); sTaxable += tx.taxable; sTax += tx.totalTax; sTot += tx.grandTotal;
+            rows.push([r.date, r.refNo, getPartyName(r.partyId), r.origRef || '-', r.reason || '-', fmtINRPlain(tx.taxable), fmtINRPlain(tx.totalTax), fmtINRPlain(tx.grandTotal)]);
+          });
+          totalRow = ['Total (' + list.length + ' notes)', '', '', '', '', fmtINRPlain(sTaxable), fmtINRPlain(sTax), fmtINRPlain(sTot)];
+        } else {
+          const isPay = currentReportTab === 'payment';
+          title = isPay ? 'Payment Report (Suppliers)' : 'Receive Report (Customers)';
+          fileSlug = currentReportTab + '_report';
+          const list = getFilteredReportRows();
+          cols = [
+            { label: 'Date', w: 78, align: 'l' },
+            { label: 'Ref No', w: 84, align: 'l' },
+            { label: isPay ? 'Supplier' : 'Customer', w: 176, align: 'l' },
+            { label: 'Mode', w: 100, align: 'l' },
+            { label: 'Notes', w: 222, align: 'l' },
+            { label: 'Amount', w: 118, align: 'r' }
+          ];
+          let sumA = 0;
+          list.forEach(r => {
+            const a = Number(r.amount) || 0; sumA += a;
+            rows.push([r.date, r.refNo, getPartyName(r.partyId), r.mode || 'Cash', r.notes || '-', fmtINRPlain(a)]);
+          });
+          totalRow = ['Total (' + list.length + ' entries)', '', '', '', '', fmtINRPlain(sumA)];
+        }
+
+        if (!rows.length) {
+          toast('No rows to export for the current filters.', 'info');
+          return;
+        }
+
+        // Build A4 Landscape PDF (842 x 595 pt), margins left/right = 32 (usable width = 778 pt)
+        const PAGE_W = 842, PAGE_H = 595, MARGIN = 32;
+        const TABLE_W = cols.reduce((s, c) => s + c.w, 0);
+        const ROW_H = 18;
+        const HEADER_H = 21;
+
+        function truncToWidth(str, colW, fontSize) {
+          const clean = String(str == null ? '' : str).replace(/[^\x20-\x7E]/g, ' ');
+          const maxChars = Math.max(4, Math.floor((colW - 10) / (fontSize * 0.50)));
+          return clean.length > maxChars ? clean.slice(0, maxChars - 2) + '..' : clean;
+        }
+
+        const filterParts = [];
+        if (fromTxt || toTxt) filterParts.push('Period: ' + (fromTxt || 'Start') + ' to ' + (toTxt || 'Today'));
+        if (partyLabel) filterParts.push('Filter: ' + partyLabel);
+        if (searchTxt) filterParts.push('Search: ' + searchTxt);
+        filterParts.push('Generated: ' + todayDMY());
+        const filterLine = filterParts.join('   |   ');
+
+        // Split rows across pages
+        const rowsFirstPage = 19;
+        const rowsNextPage = 23;
+        const chunks = [];
+        chunks.push(rows.slice(0, rowsFirstPage));
+        for (let i = rowsFirstPage; i < rows.length; i += rowsNextPage) {
+          chunks.push(rows.slice(i, i + rowsNextPage));
+        }
+
+        const objects = [];
+        function addObj(body) { objects.push(body); return objects.length; }
+        const catalogId = addObj('');
+        const pagesId = addObj('');
+        const fontRegId = addObj('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>');
+        const fontBoldId = addObj('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>');
+        const pageIds = [];
+
+        chunks.forEach((chunk, pIdx) => {
+          const ops = [];
+          function txt(x, y, str, size, bold) {
+            ops.push(`BT /${bold ? 'F2' : 'F1'} ${size} Tf 1 0 0 1 ${x.toFixed(1)} ${y.toFixed(1)} Tm (${pdfEsc(str)}) Tj ET`);
+          }
+          function txtRight(xRight, y, str, size, bold) {
+            const clean = String(str == null ? '' : str).replace(/[^\x20-\x7E]/g, ' ');
+            const estW = clean.length * size * (bold ? 0.54 : 0.50);
+            txt(Math.max(MARGIN + 2, xRight - estW), y, clean, size, bold);
+          }
+          function rect(x, y, w, h, strokeGray, fillRgb) {
+            if (fillRgb) ops.push(`${fillRgb} rg ${x.toFixed(1)} ${y.toFixed(1)} ${w.toFixed(1)} ${h.toFixed(1)} re f`);
+            if (strokeGray !== null && strokeGray !== undefined) ops.push(`${strokeGray} G 0.5 w ${x.toFixed(1)} ${y.toFixed(1)} ${w.toFixed(1)} ${h.toFixed(1)} re S`);
+          }
+
+          let y = PAGE_H - 34;
+          if (pIdx === 0) {
+            ops.push('0.059 0.463 0.431 rg');
+            txt(MARGIN, y, bizInfo.name || 'TRADEBOOK Trading Co.', 15, true);
+            txtRight(PAGE_W - MARGIN, y, title, 13, true);
+            ops.push('0.35 0.35 0.35 rg');
+            y -= 15;
+            txt(MARGIN, y, 'TRADEBOOK by Monuj Kumar' + (bizInfo.gstin ? '   |   GSTIN: ' + bizInfo.gstin : ''), 8.5, false);
+            txtRight(PAGE_W - MARGIN, y, filterLine, 8, false);
+            y -= 8;
+            ops.push(`0.059 0.463 0.431 RG 1.4 w ${MARGIN} ${y} m ${MARGIN + TABLE_W} ${y} l S`);
+            y -= 12;
+            if (summaryLines.length) {
+              rect(MARGIN, y - 16, TABLE_W, 18, '0.82', '0.941 0.992 0.980');
+              ops.push('0.067 0.369 0.349 rg');
+              summaryLines.forEach(sl => { txt(MARGIN + 8, y - 10.5, sl, 8.5, true); });
+              y -= 26;
+            } else {
+              y -= 4;
+            }
+          } else {
+            ops.push('0.059 0.463 0.431 rg');
+            txt(MARGIN, y, title + ' (contd.)', 11, true);
+            ops.push('0.35 0.35 0.35 rg');
+            txtRight(PAGE_W - MARGIN, y, bizInfo.name || 'TRADEBOOK', 8.5, false);
+            y -= 12;
+          }
+
+          // Table header
+          const thY = y - HEADER_H;
+          rect(MARGIN, thY, TABLE_W, HEADER_H, '0.65', '0.059 0.463 0.431');
+          ops.push('1 1 1 rg');
+          let cx = MARGIN;
+          cols.forEach(c => {
+            if (c.align === 'r') txtRight(cx + c.w - 6, thY + 7, c.label, 8, true);
+            else txt(cx + 6, thY + 7, c.label, 8, true);
+            cx += c.w;
+          });
+          ops.push('0 0 0 rg');
+          y = thY;
+
+          // Rows
+          chunk.forEach((r, rIdx) => {
+            y -= ROW_H;
+            rect(MARGIN, y, TABLE_W, ROW_H, '0.85', rIdx % 2 === 1 ? '0.973 0.980 0.988' : null);
+            ops.push('0 0 0 rg');
+            let x = MARGIN;
+            cols.forEach((c, ci) => {
+              const cellText = truncToWidth(r[ci], c.w, 8);
+              if (c.align === 'r') txtRight(x + c.w - 6, y + 6, cellText, 8, false);
+              else txt(x + 6, y + 6, cellText, 8, false);
+              x += c.w;
+            });
+          });
+
+          // Total row on last page
+          if (pIdx === chunks.length - 1 && totalRow) {
+            y -= 21;
+            rect(MARGIN, y, TABLE_W, 21, '0.65', '0.941 0.992 0.980');
+            ops.push('0.067 0.369 0.349 rg');
+            let x = MARGIN;
+            cols.forEach((c, ci) => {
+              const cellText = truncToWidth(totalRow[ci], c.w, 8.2);
+              if (c.align === 'r') txtRight(x + c.w - 6, y + 7, cellText, 8.2, true);
+              else txt(x + 6, y + 7, cellText, 8.2, true);
+              x += c.w;
+            });
+          }
+
+          // Footer
+          ops.push('0.45 0.45 0.45 rg');
+          txt(MARGIN, 18, 'Generated by TRADEBOOK by Monuj Kumar', 7.5, false);
+          txtRight(PAGE_W - MARGIN, 18, 'Page ' + (pIdx + 1) + ' of ' + chunks.length, 7.5, false);
+
+          const stream = ops.join('\n');
+          const contentId = addObj(`<< /Length ${stream.length} >>\nstream\n${stream}\nendstream`);
+          const pageId = addObj(`<< /Type /Page /Parent ${pagesId} 0 R /MediaBox [0 0 ${PAGE_W} ${PAGE_H}] /Resources << /Font << /F1 ${fontRegId} 0 R /F2 ${fontBoldId} 0 R >> >> /Contents ${contentId} 0 R >>`);
+          pageIds.push(pageId);
+        });
+
+        objects[catalogId - 1] = `<< /Type /Catalog /Pages ${pagesId} 0 R >>`;
+        objects[pagesId - 1] = `<< /Type /Pages /Kids [${pageIds.map(id => id + ' 0 R').join(' ')}] /Count ${pageIds.length} >>`;
+
+        let pdf = '%PDF-1.4\n';
+        const offsets = [0];
+        objects.forEach((body, idx) => { offsets.push(pdf.length); pdf += `${idx + 1} 0 obj\n${body}\nendobj\n`; });
+        const xref = pdf.length;
+        pdf += `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n`;
+        for (let i = 1; i < offsets.length; i++) pdf += String(offsets[i]).padStart(10, '0') + ' 00000 n \n';
+        pdf += `trailer\n<< /Size ${objects.length + 1} /Root ${catalogId} 0 R >>\nstartxref\n${xref}\n%%EOF`;
+
+        downloadFile(pdf, fileSlug + '_' + todayDMY().replace(/\//g, '-') + '.pdf', 'application/pdf');
+      }
+
       function exportCurrentReportCsv() {
         const lines = [];
         if (currentReportTab === 'party_balances') {
@@ -5538,7 +7027,7 @@ alter publication supabase_realtime add table public.tb_workspaces;</pre>
             .forEach(p => {
               const st = getPartyStats(p.id);
               const add = p.group === 'Customer' ? st.sales : st.purchases;
-              const less = p.group === 'Customer' ? st.received : st.paid;
+              const less = p.group === 'Customer' ? (st.received + (st.creditNotes || 0)) : (st.paid + (st.debitNotes || 0));
               lines.push([csvCell(p.name), p.group, csvCell(p.phone || ''), st.opening.toFixed(2), add.toFixed(2), less.toFixed(2), st.balance.toFixed(2)].join(','));
             });
           downloadFile(lines.join('\n'), 'all_party_closing_balances_' + todayDMY().replace(/\//g, '-') + '.csv', 'text/csv;charset=utf-8;');
@@ -5560,6 +7049,9 @@ alter publication supabase_realtime add table public.tb_workspaces;</pre>
         if (currentReportTab === 'purchase' || currentReportTab === 'sale') {
           lines.push(['Date', 'Ref No', currentReportTab === 'purchase' ? 'Supplier' : 'Customer', 'Items', 'Total Qty', 'Amount'].join(','));
           rows.forEach(r => lines.push([csvCell(r.date), csvCell(r.refNo), csvCell(getPartyName(r.partyId)), csvCell((r.items || []).map(i => i.item + ' (' + i.qty + 'x' + i.rate + ')').join('; ')), csvCell(entryQty(r)), csvCell(entryTotal(r).toFixed(2))].join(',')));
+        } else if (currentReportTab === 'debitnote' || currentReportTab === 'creditnote') {
+          lines.push(['Date', 'Note No', currentReportTab === 'debitnote' ? 'Supplier' : 'Customer', 'Orig Ref', 'Reason', 'Taxable', 'GST', 'Total Amount', 'Notes'].join(','));
+          rows.forEach(r => { const tx = entryTax(r); lines.push([csvCell(r.date), csvCell(r.refNo), csvCell(getPartyName(r.partyId)), csvCell(r.origRef || ''), csvCell(r.reason || ''), tx.taxable.toFixed(2), tx.totalTax.toFixed(2), tx.grandTotal.toFixed(2), csvCell(r.notes || '')].join(',')); });
         } else {
           lines.push(['Date', 'Ref No', currentReportTab === 'payment' ? 'Supplier' : 'Customer', 'Mode', 'Notes', 'Amount'].join(','));
           rows.forEach(r => lines.push([csvCell(r.date), csvCell(r.refNo), csvCell(getPartyName(r.partyId)), csvCell(r.mode || 'Cash'), csvCell(r.notes || ''), csvCell((Number(r.amount) || 0).toFixed(2))].join(',')));
@@ -5689,7 +7181,11 @@ alter publication supabase_realtime add table public.tb_workspaces;</pre>
           </tr>`;
         }).join('');
 
-        let taxRows = `<tr><td>Taxable Value</td><td class="num fw-700">${fmtINR(tx.taxable)}</td></tr>`;
+        const saleSub = entrySubtotal(sale);
+        const saleDisc = entryDiscount(sale);
+        let taxRows = saleDisc > 0
+          ? `<tr><td>Subtotal</td><td class="num">${fmtINR(saleSub)}</td></tr><tr><td>Discount${sale.discountType === 'PCT' ? ' (' + (sale.discountValue || 0) + '%)' : ''}</td><td class="num text-danger">−${fmtINR(saleDisc)}</td></tr><tr><td>Taxable Value</td><td class="num fw-700">${fmtINR(tx.taxable)}</td></tr>`
+          : `<tr><td>Taxable Value</td><td class="num fw-700">${fmtINR(tx.taxable)}</td></tr>`;
         if (tx.type === 'CGST_SGST' && tx.rate > 0) {
           taxRows += `<tr><td>CGST (${tx.rate / 2}%)</td><td class="num">${fmtINR(tx.cgst)}</td></tr>`;
           taxRows += `<tr><td>SGST (${tx.rate / 2}%)</td><td class="num">${fmtINR(tx.sgst)}</td></tr>`;
@@ -5897,7 +7393,11 @@ alter publication supabase_realtime add table public.tb_workspaces;</pre>
 
         // Summary Block
         y -= 16;
-        const totRows = [['Taxable Value', fmtINRPlain(tx.taxable), false]];
+        const pdfSub = entrySubtotal(sale);
+        const pdfDisc = entryDiscount(sale);
+        const totRows = pdfDisc > 0
+          ? [['Subtotal', fmtINRPlain(pdfSub), false], ['Discount', '- ' + fmtINRPlain(pdfDisc), false], ['Taxable Value', fmtINRPlain(tx.taxable), false]]
+          : [['Taxable Value', fmtINRPlain(tx.taxable), false]];
         if (tx.type === 'CGST_SGST' && tx.rate > 0) {
           totRows.push([`CGST (${tx.rate / 2}%)`, fmtINRPlain(tx.cgst), false]);
           totRows.push([`SGST (${tx.rate / 2}%)`, fmtINRPlain(tx.sgst), false]);
@@ -6112,6 +7612,7 @@ alter publication supabase_realtime add table public.tb_workspaces;</pre>
 
       function doSignOut() {
         unsubscribeRealtime();
+        if (typeof unsubscribeUserFlags === 'function') unsubscribeUserFlags();
         if (supabaseClient) supabaseClient.auth.signOut().catch(err => console.error(err));
         cloudUser = null; cloudReady = false; cloudLastSaved = ''; cloudStatusMode = 'local';
         saveSession(false);
@@ -6244,6 +7745,8 @@ alter publication supabase_realtime add table public.tb_workspaces;</pre>
           refNo: document.getElementById('purRef').value.trim() || nextRef('PUR', state.purchases),
           partyId,
           items,
+          discountType: document.getElementById('purDiscountType').value,
+          discountValue: Math.max(0, Number(document.getElementById('purDiscountVal').value) || 0),
           taxType: document.getElementById('purTaxType').value,
           taxRate: document.getElementById('purTaxType').value === 'NONE' ? 0 : (Number(document.getElementById('purTaxRate').value) || 0),
           notes: document.getElementById('purNotes').value.trim(),
@@ -6277,6 +7780,8 @@ alter publication supabase_realtime add table public.tb_workspaces;</pre>
           refNo: document.getElementById('salRef').value.trim() || nextRef('SAL', state.sales),
           partyId,
           items,
+          discountType: document.getElementById('salDiscountType').value,
+          discountValue: Math.max(0, Number(document.getElementById('salDiscountVal').value) || 0),
           taxType: document.getElementById('salTaxType').value,
           taxRate: document.getElementById('salTaxType').value === 'NONE' ? 0 : (Number(document.getElementById('salTaxRate').value) || 0),
           notes: document.getElementById('salNotes').value.trim(),
@@ -6475,8 +7980,96 @@ alter publication supabase_realtime add table public.tb_workspaces;</pre>
       document.getElementById('addPartyBtn').addEventListener('click', () => openPartyModal(currentPartyTab));
 
       // Search & Filters
-      ['purTaxType', 'purTaxRate'].forEach(id => document.getElementById(id).addEventListener('change', () => updateFormGrandTotal('purchaseLines', 'purchase')));
-      ['salTaxType', 'salTaxRate'].forEach(id => document.getElementById(id).addEventListener('change', () => updateFormGrandTotal('saleLines', 'sale')));
+      ['purTaxType', 'purTaxRate', 'purDiscountType', 'purDiscountVal'].forEach(id => {
+        document.getElementById(id).addEventListener('change', () => updateFormGrandTotal('purchaseLines', 'purchase'));
+        document.getElementById(id).addEventListener('input', () => updateFormGrandTotal('purchaseLines', 'purchase'));
+      });
+      ['salTaxType', 'salTaxRate', 'salDiscountType', 'salDiscountVal'].forEach(id => {
+        document.getElementById(id).addEventListener('change', () => updateFormGrandTotal('saleLines', 'sale'));
+        document.getElementById(id).addEventListener('input', () => updateFormGrandTotal('saleLines', 'sale'));
+      });
+
+      document.getElementById('resetDnBtn').addEventListener('click', resetDebitNoteForm);
+      document.getElementById('cancelEditDnBtn').addEventListener('click', resetDebitNoteForm);
+      document.getElementById('resetCnBtn').addEventListener('click', resetCreditNoteForm);
+      document.getElementById('cancelEditCnBtn').addEventListener('click', resetCreditNoteForm);
+
+      ['dnAmount', 'dnTaxType', 'dnTaxRate', 'dnSupplier'].forEach(id => {
+        document.getElementById(id).addEventListener('input', () => { updateNoteTotal('dn'); updatePartyBalanceCallouts(); });
+        document.getElementById(id).addEventListener('change', () => { updateNoteTotal('dn'); updatePartyBalanceCallouts(); });
+      });
+      ['cnAmount', 'cnTaxType', 'cnTaxRate', 'cnCustomer'].forEach(id => {
+        document.getElementById(id).addEventListener('input', () => { updateNoteTotal('cn'); updatePartyBalanceCallouts(); });
+        document.getElementById(id).addEventListener('change', () => { updateNoteTotal('cn'); updatePartyBalanceCallouts(); });
+      });
+
+      document.getElementById('debitNoteForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const date = document.getElementById('dnDate').value.trim();
+        if (!dmyToISO(date)) { toast('Please enter a valid date in dd/mm/yyyy format.', 'error'); return; }
+        const partyId = document.getElementById('dnSupplier').value;
+        const amount = Number(document.getElementById('dnAmount').value) || 0;
+        if (!partyId || amount <= 0) { toast('Select a supplier and enter amount > 0.', 'error'); return; }
+        if (!Array.isArray(state.debitNotes)) state.debitNotes = [];
+        const editId = document.getElementById('dnEditId').value;
+        const payload = {
+          id: editId || uid('dn'),
+          date,
+          refNo: document.getElementById('dnRef').value.trim() || nextRef('DN', state.debitNotes),
+          partyId,
+          origRef: document.getElementById('dnOrigRef').value.trim(),
+          reason: document.getElementById('dnReason').value,
+          amount,
+          taxType: document.getElementById('dnTaxType').value,
+          taxRate: document.getElementById('dnTaxType').value === 'NONE' ? 0 : (Number(document.getElementById('dnTaxRate').value) || 0),
+          notes: document.getElementById('dnNotes').value.trim()
+        };
+        if (editId) {
+          const idx = state.debitNotes.findIndex(x => x.id === editId);
+          if (idx >= 0) state.debitNotes[idx] = payload;
+          toast('Debit Note updated — supplier balance recalculated.', 'success');
+        } else {
+          state.debitNotes.push(payload);
+          toast('Debit Note saved — supplier liability reduced.', 'success');
+        }
+        saveState();
+        resetDebitNoteForm();
+        renderAll();
+      });
+
+      document.getElementById('creditNoteForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const date = document.getElementById('cnDate').value.trim();
+        if (!dmyToISO(date)) { toast('Please enter a valid date in dd/mm/yyyy format.', 'error'); return; }
+        const partyId = document.getElementById('cnCustomer').value;
+        const amount = Number(document.getElementById('cnAmount').value) || 0;
+        if (!partyId || amount <= 0) { toast('Select a customer and enter amount > 0.', 'error'); return; }
+        if (!Array.isArray(state.creditNotes)) state.creditNotes = [];
+        const editId = document.getElementById('cnEditId').value;
+        const payload = {
+          id: editId || uid('cn'),
+          date,
+          refNo: document.getElementById('cnRef').value.trim() || nextRef('CN', state.creditNotes),
+          partyId,
+          origRef: document.getElementById('cnOrigRef').value.trim(),
+          reason: document.getElementById('cnReason').value,
+          amount,
+          taxType: document.getElementById('cnTaxType').value,
+          taxRate: document.getElementById('cnTaxType').value === 'NONE' ? 0 : (Number(document.getElementById('cnTaxRate').value) || 0),
+          notes: document.getElementById('cnNotes').value.trim()
+        };
+        if (editId) {
+          const idx = state.creditNotes.findIndex(x => x.id === editId);
+          if (idx >= 0) state.creditNotes[idx] = payload;
+          toast('Credit Note updated — customer balance recalculated.', 'success');
+        } else {
+          state.creditNotes.push(payload);
+          toast('Credit Note saved — customer receivable reduced.', 'success');
+        }
+        saveState();
+        resetCreditNoteForm();
+        renderAll();
+      });
       ['taxFrom', 'taxTo', 'taxFilterKind', 'taxFilterSlab', 'taxSearch'].forEach(id => {
         document.getElementById(id).addEventListener('input', renderTaxLedger);
         document.getElementById(id).addEventListener('change', renderTaxLedger);
@@ -6535,6 +8128,7 @@ alter publication supabase_realtime add table public.tb_workspaces;</pre>
 
       // Exports & Print
       document.getElementById('exportReportCsvBtn').addEventListener('click', exportCurrentReportCsv);
+      document.getElementById('exportReportPdfBtn').addEventListener('click', exportCurrentReportPdf);
       document.getElementById('printReportBtn').addEventListener('click', () => window.print());
       document.getElementById('exportStockCsvBtn').addEventListener('click', exportStockCsv);
       document.getElementById('printStockBtn').addEventListener('click', () => window.print());
@@ -6554,7 +8148,7 @@ alter publication supabase_realtime add table public.tb_workspaces;</pre>
           try {
             const parsed = JSON.parse(String(reader.result));
             if (!parsed || !Array.isArray(parsed.parties)) { toast('Invalid JSON backup format.', 'error'); return; }
-            state = { items: Array.isArray(parsed.items) ? parsed.items : [], parties: parsed.parties || [], purchases: parsed.purchases || [], sales: parsed.sales || [], payments: parsed.payments || [], receives: parsed.receives || [], meta: { lastSaved: nowLabel(), offlinePending: 0 } };
+            state = { items: Array.isArray(parsed.items) ? parsed.items : [], parties: parsed.parties || [], purchases: parsed.purchases || [], sales: parsed.sales || [], payments: parsed.payments || [], receives: parsed.receives || [], debitNotes: Array.isArray(parsed.debitNotes) ? parsed.debitNotes : [], creditNotes: Array.isArray(parsed.creditNotes) ? parsed.creditNotes : [], cashBank: (parsed.cashBank && typeof parsed.cashBank === 'object') ? parsed.cashBank : { openingCash: 0, openingBank: 0, bankName: '', statementBalance: 0, asOfDate: '' }, cashBankEntries: Array.isArray(parsed.cashBankEntries) ? parsed.cashBankEntries : [], bankRecon: (parsed.bankRecon && typeof parsed.bankRecon === 'object') ? parsed.bankRecon : {}, meta: { lastSaved: nowLabel(), offlinePending: 0 } };
             saveState(state, true);
             resetPurchaseForm(); resetSaleForm(); resetPaymentForm(); resetReceiveForm();
             renderAll();
@@ -6606,9 +8200,9 @@ alter publication supabase_realtime add table public.tb_workspaces;</pre>
 
       document.getElementById('clearAllBtn').addEventListener('click', () => {
         askConfirm('Clear All Data', 'This will permanently erase all parties, purchases, sales, payments, receives, and stock records on this device.', () => {
-          state = { items: [], parties: [], purchases: [], sales: [], payments: [], receives: [], meta: { lastSaved: nowLabel(), offlinePending: 0 } };
+          state = { items: [], parties: [], purchases: [], sales: [], payments: [], receives: [], debitNotes: [], creditNotes: [], meta: { lastSaved: nowLabel(), offlinePending: 0 } };
           saveState(state, true);
-          resetPurchaseForm(); resetSaleForm(); resetPaymentForm(); resetReceiveForm();
+          resetPurchaseForm(); resetSaleForm(); resetPaymentForm(); resetReceiveForm(); resetDebitNoteForm(); resetCreditNoteForm();
           renderAll();
           toast('All data cleared.', 'info');
         }, true);
@@ -6888,6 +8482,333 @@ alter publication supabase_realtime add table public.tb_workspaces;</pre>
       document.getElementById('apkModalPwaBtn').addEventListener('click', triggerPwaInstall);
       updateApkUI();
 
+      // ---------- Supabase Remote Feature Flags (global + per-user overrides) ----------
+      const FLAGS_KEY = 'tradebook_flags_v1';
+      const FLAGS_TABLE = 'tb_feature_flags';
+      const USER_FLAGS_TABLE = 'tb_user_feature_flags';
+      let featureFlags = loadCachedFlags();
+      let flagsChannel = null;
+      let userFlagsChannel = null;
+
+      function loadCachedFlags() {
+        try {
+          const raw = localStorage.getItem(FLAGS_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && typeof parsed === 'object') return parsed;
+          }
+        } catch (_) {}
+        return {};
+      }
+
+      function isFeatureEnabled(key) {
+        if (!key) return true;
+        return featureFlags[key] !== false;
+      }
+
+      function applyFeatureFlags() {
+        const navKeys = ['purchase', 'sale', 'payment', 'receive', 'debitnote', 'creditnote', 'cashledger', 'bankledger', 'bankrecon', 'tax', 'stock', 'reports'];
+        navKeys.forEach(k => {
+          const on = isFeatureEnabled(k);
+          document.querySelectorAll('[data-view="' + k + '"]').forEach(el => {
+            if (!on) el.style.display = 'none';
+            else if (hasModulePerm(k)) el.style.display = '';
+          });
+          document.querySelectorAll('[data-goto="' + k + '"]').forEach(el => {
+            el.style.display = on ? '' : 'none';
+          });
+          document.querySelectorAll('[data-report-tab="' + k + '"]').forEach(el => {
+            el.style.display = on ? '' : 'none';
+          });
+        });
+
+        // Discount fields on Purchase & Sale
+        const discOn = isFeatureEnabled('discount');
+        ['purDiscountVal', 'salDiscountVal'].forEach(id => {
+          const inp = document.getElementById(id);
+          const wrap = inp ? inp.closest('.field') : null;
+          if (wrap) wrap.style.display = discOn ? '' : 'none';
+        });
+
+        // APK download footer & sidebar link
+        const apkOn = isFeatureEnabled('apk_footer');
+        const footer = document.getElementById('appFooter');
+        const sbApk = document.getElementById('sidebarApkBtn');
+        if (footer) footer.style.display = apkOn ? '' : 'none';
+        if (sbApk) sbApk.style.display = apkOn ? '' : 'none';
+
+        // If user is currently on a disabled view, move safely back to dashboard
+        if (navKeys.includes(currentView) && !isFeatureEnabled(currentView)) {
+          currentView = 'dashboard';
+          document.querySelectorAll('.view-section').forEach(s => s.classList.remove('active'));
+          const dash = document.getElementById('view-dashboard');
+          if (dash) dash.classList.add('active');
+          document.querySelectorAll('.nav-btn[data-view], .bnav-btn[data-view]').forEach(b => {
+            b.classList.toggle('active', b.getAttribute('data-view') === 'dashboard');
+          });
+          const titleEl = document.getElementById('pageTitle');
+          if (titleEl) titleEl.textContent = VIEW_TITLES.dashboard || 'Dashboard';
+        }
+      }
+
+      async function fetchFeatureFlags() {
+        if (!supabaseClient || !navigator.onLine) {
+          applyFeatureFlags();
+          return;
+        }
+        const merged = {};
+        try {
+          const { data: gData, error: gErr } = await supabaseClient.from(FLAGS_TABLE).select('key, enabled');
+          if (!gErr && Array.isArray(gData)) {
+            gData.forEach(row => {
+              if (row && row.key) merged[String(row.key)] = Boolean(row.enabled);
+            });
+          }
+        } catch (_) {}
+        if (cloudUser && cloudUser.id) {
+          try {
+            const { data: uData, error: uErr } = await supabaseClient
+              .from(USER_FLAGS_TABLE)
+              .select('key, enabled')
+              .eq('user_id', cloudUser.id);
+            if (!uErr && Array.isArray(uData)) {
+              uData.forEach(row => {
+                if (row && row.key) merged[String(row.key)] = Boolean(row.enabled);
+              });
+            }
+          } catch (_) {}
+        }
+        if (Object.keys(merged).length > 0) {
+          featureFlags = merged;
+          try { localStorage.setItem(FLAGS_KEY, JSON.stringify(featureFlags)); } catch (_) {}
+        }
+        applyFeatureFlags();
+      }
+
+      function unsubscribeUserFlags() {
+        if (supabaseClient && userFlagsChannel) {
+          try { supabaseClient.removeChannel(userFlagsChannel); } catch (_) {}
+        }
+        userFlagsChannel = null;
+      }
+
+      function subscribeFeatureFlags() {
+        if (!supabaseClient) return;
+        if (!flagsChannel) {
+          try {
+            flagsChannel = supabaseClient
+              .channel('tb_flags_live')
+              .on('postgres_changes', { event: '*', schema: 'public', table: FLAGS_TABLE }, () => { fetchFeatureFlags(); })
+              .subscribe();
+          } catch (_) {}
+        }
+        if (cloudUser && cloudUser.id && !userFlagsChannel) {
+          try {
+            userFlagsChannel = supabaseClient
+              .channel('tb_user_flags_' + cloudUser.id)
+              .on(
+                'postgres_changes',
+                { event: '*', schema: 'public', table: USER_FLAGS_TABLE, filter: 'user_id=eq.' + cloudUser.id },
+                () => { fetchFeatureFlags(); }
+              )
+              .subscribe();
+          } catch (_) {}
+        }
+      }
+
+      // Cash, Bank & BRS Events
+      function openCashBankSettings() {
+        ensureCashBankState();
+        document.getElementById('cbOpenCashInp').value = state.cashBank.openingCash || 0;
+        document.getElementById('cbBankNameInp').value = state.cashBank.bankName || '';
+        document.getElementById('cbOpenBankInp').value = state.cashBank.openingBank || 0;
+        openModal('cashBankSettingsModal');
+      }
+      document.getElementById('setOpeningCashBtn').addEventListener('click', openCashBankSettings);
+      document.getElementById('setOpeningBankBtn').addEventListener('click', openCashBankSettings);
+      document.getElementById('cashBankSettingsForm').addEventListener('submit', e => {
+        e.preventDefault();
+        ensureCashBankState();
+        state.cashBank.openingCash = Number(document.getElementById('cbOpenCashInp').value) || 0;
+        state.cashBank.bankName = document.getElementById('cbBankNameInp').value.trim();
+        state.cashBank.openingBank = Number(document.getElementById('cbOpenBankInp').value) || 0;
+        saveState(); closeModal('cashBankSettingsModal'); renderAll();
+        toast('Cash & Bank opening balances saved.', 'success');
+      });
+
+      document.getElementById('cbCashDate').value = todayDMY();
+      document.getElementById('cbBankDate').value = todayDMY();
+      document.getElementById('cashManualForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const date = document.getElementById('cbCashDate').value.trim();
+        if (!dmyToISO(date)) { toast('Enter a valid date (dd/mm/yyyy).', 'error'); return; }
+        const amount = Number(document.getElementById('cbCashAmount').value) || 0;
+        if (amount <= 0) { toast('Amount must be > 0.', 'error'); return; }
+        ensureCashBankState();
+        state.cashBankEntries.push({
+          id: uid('cb'), book: 'cash', date,
+          type: document.getElementById('cbCashType').value,
+          amount,
+          refNo: document.getElementById('cbCashRef').value.trim() || nextRef('CSH', state.cashBankEntries),
+          notes: document.getElementById('cbCashNotes').value.trim()
+        });
+        saveState();
+        e.target.reset();
+        document.getElementById('cbCashDate').value = todayDMY();
+        renderAll();
+        toast('Cash entry saved.', 'success');
+      });
+
+      document.getElementById('bankManualForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const date = document.getElementById('cbBankDate').value.trim();
+        if (!dmyToISO(date)) { toast('Enter a valid date (dd/mm/yyyy).', 'error'); return; }
+        const amount = Number(document.getElementById('cbBankAmount').value) || 0;
+        if (amount <= 0) { toast('Amount must be > 0.', 'error'); return; }
+        ensureCashBankState();
+        state.cashBankEntries.push({
+          id: uid('cb'), book: 'bank', date,
+          type: document.getElementById('cbBankType').value,
+          amount,
+          refNo: document.getElementById('cbBankRef').value.trim() || nextRef('BNK', state.cashBankEntries),
+          notes: document.getElementById('cbBankNotes').value.trim()
+        });
+        saveState();
+        e.target.reset();
+        document.getElementById('cbBankDate').value = todayDMY();
+        renderAll();
+        toast('Bank entry saved.', 'success');
+      });
+
+      ['cashFrom', 'cashTo', 'cashSearch'].forEach(id => {
+        document.getElementById(id).addEventListener('input', renderCashLedger);
+        document.getElementById(id).addEventListener('change', renderCashLedger);
+      });
+      document.getElementById('cashClearBtn').addEventListener('click', () => {
+        document.getElementById('cashFrom').value = ''; document.getElementById('cashTo').value = ''; document.getElementById('cashSearch').value = ''; renderCashLedger();
+      });
+
+      ['bankFrom', 'bankTo', 'bankModeFilter', 'bankSearch'].forEach(id => {
+        document.getElementById(id).addEventListener('input', renderBankLedger);
+        document.getElementById(id).addEventListener('change', renderBankLedger);
+      });
+      document.getElementById('bankClearBtn').addEventListener('click', () => {
+        document.getElementById('bankFrom').value = ''; document.getElementById('bankTo').value = ''; document.getElementById('bankModeFilter').value = ''; document.getElementById('bankSearch').value = ''; renderBankLedger();
+      });
+
+      document.getElementById('brsStatusFilter').addEventListener('change', renderBankRecon);
+      document.getElementById('brsSaveBtn').addEventListener('click', () => {
+        ensureCashBankState();
+        state.cashBank.statementBalance = Number(document.getElementById('brsStmtBal').value) || 0;
+        state.cashBank.asOfDate = document.getElementById('brsAsOf').value.trim() || todayDMY();
+        saveState(); renderBankRecon();
+        toast('Bank statement balance saved.', 'success');
+      });
+      document.getElementById('brsClearAllBtn').addEventListener('click', () => {
+        ensureCashBankState();
+        buildBankRows().forEach(r => { state.bankRecon[r.id] = { cleared: true, clearanceDate: (state.bankRecon[r.id] && state.bankRecon[r.id].clearanceDate) || r.date }; });
+        saveState(); renderBankRecon(); toast('All bank entries marked cleared.', 'success');
+      });
+      document.getElementById('brsUncheckAllBtn').addEventListener('click', () => {
+        ensureCashBankState();
+        state.bankRecon = {};
+        saveState(); renderBankRecon(); toast('All reconciliation ticks cleared.', 'info');
+      });
+
+      document.addEventListener('change', e => {
+        const tog = e.target.closest('[data-brs-toggle]');
+        if (tog) {
+          ensureCashBankState();
+          const id = tog.getAttribute('data-brs-toggle');
+          const existing = state.bankRecon[id] || {};
+          state.bankRecon[id] = { cleared: tog.checked, clearanceDate: tog.checked ? (existing.clearanceDate || todayDMY()) : '' };
+          saveState(); renderBankRecon();
+          return;
+        }
+        const dt = e.target.closest('[data-brs-date]');
+        if (dt) {
+          ensureCashBankState();
+          const id = dt.getAttribute('data-brs-date');
+          const existing = state.bankRecon[id] || { cleared: false };
+          state.bankRecon[id] = { cleared: existing.cleared, clearanceDate: dt.value.trim() };
+          saveState();
+        }
+      });
+
+      document.addEventListener('click', e => {
+        const delCb = e.target.closest('[data-del-cb]');
+        if (!delCb) return;
+        const cid = delCb.getAttribute('data-del-cb');
+        askConfirm('Delete Entry', 'Delete this manual cash/bank entry?', () => {
+          ensureCashBankState();
+          state.cashBankEntries = state.cashBankEntries.filter(x => x.id !== cid);
+          delete state.bankRecon[cid];
+          saveState(); renderAll(); toast('Entry deleted.', 'info');
+        }, true);
+      });
+
+      document.getElementById('exportCashCsvBtn').addEventListener('click', () => {
+        const lines = [['Date', 'Ref No', 'Source', 'Particulars', 'Cash In', 'Cash Out', 'Balance'].join(',')];
+        buildCashRows().forEach(r => lines.push([csvCell(r.date), csvCell(r.refNo), csvCell(r.source), csvCell(r.desc), r.inAmt.toFixed(2), r.outAmt.toFixed(2), r.balance.toFixed(2)].join(',')));
+        downloadFile(lines.join('\n'), 'cash_ledger_' + todayDMY().replace(/\//g, '-') + '.csv', 'text/csv;charset=utf-8;');
+      });
+      document.getElementById('exportCashPdfBtn').addEventListener('click', () => {
+        ensureCashBankState();
+        const all = buildCashRows();
+        const openC = Number(state.cashBank.openingCash) || 0;
+        const sIn = all.reduce((s, r) => s + r.inAmt, 0), sOut = all.reduce((s, r) => s + r.outAmt, 0);
+        exportSimpleTablePdf('Cash Ledger Statement', 'cash_ledger_' + todayDMY().replace(/\//g, '-') + '.pdf',
+          [{ label: 'Date', w: 80, align: 'l' }, { label: 'Ref No', w: 84, align: 'l' }, { label: 'Source', w: 82, align: 'l' }, { label: 'Particulars', w: 230, align: 'l' }, { label: 'Cash In (+)', w: 100, align: 'r' }, { label: 'Cash Out (-)', w: 100, align: 'r' }, { label: 'Balance', w: 102, align: 'r' }],
+          all.map(r => [r.date, r.refNo, r.source, r.desc, r.inAmt ? fmtINRPlain(r.inAmt) : '-', r.outAmt ? fmtINRPlain(r.outAmt) : '-', fmtINRPlain(r.balance)]),
+          ['Total', '', '', '', fmtINRPlain(sIn), fmtINRPlain(sOut), fmtINRPlain(openC + sIn - sOut)],
+          'Opening Cash: ' + fmtINRPlain(openC) + '   |   Total In: ' + fmtINRPlain(sIn) + '   |   Total Out: ' + fmtINRPlain(sOut) + '   |   Closing Cash: ' + fmtINRPlain(openC + sIn - sOut)
+        );
+      });
+
+      document.getElementById('exportBankCsvBtn').addEventListener('click', () => {
+        const lines = [['Date', 'Ref No', 'Mode', 'Particulars', 'Deposit', 'Withdrawal', 'Balance'].join(',')];
+        buildBankRows().forEach(r => lines.push([csvCell(r.date), csvCell(r.refNo), csvCell(r.mode), csvCell(r.desc), r.inAmt.toFixed(2), r.outAmt.toFixed(2), r.balance.toFixed(2)].join(',')));
+        downloadFile(lines.join('\n'), 'bank_ledger_' + todayDMY().replace(/\//g, '-') + '.csv', 'text/csv;charset=utf-8;');
+      });
+      document.getElementById('exportBankPdfBtn').addEventListener('click', () => {
+        ensureCashBankState();
+        const all = buildBankRows();
+        const openB = Number(state.cashBank.openingBank) || 0;
+        const sIn = all.reduce((s, r) => s + r.inAmt, 0), sOut = all.reduce((s, r) => s + r.outAmt, 0);
+        exportSimpleTablePdf('Bank Ledger Statement', 'bank_ledger_' + todayDMY().replace(/\//g, '-') + '.pdf',
+          [{ label: 'Date', w: 80, align: 'l' }, { label: 'Ref No', w: 84, align: 'l' }, { label: 'Mode', w: 88, align: 'l' }, { label: 'Particulars', w: 224, align: 'l' }, { label: 'Deposit (+)', w: 100, align: 'r' }, { label: 'Withdrawal (-)', w: 100, align: 'r' }, { label: 'Balance', w: 102, align: 'r' }],
+          all.map(r => [r.date, r.refNo, r.mode, r.desc, r.inAmt ? fmtINRPlain(r.inAmt) : '-', r.outAmt ? fmtINRPlain(r.outAmt) : '-', fmtINRPlain(r.balance)]),
+          ['Total', '', '', '', fmtINRPlain(sIn), fmtINRPlain(sOut), fmtINRPlain(openB + sIn - sOut)],
+          (state.cashBank.bankName ? state.cashBank.bankName + '   |   ' : '') + 'Opening: ' + fmtINRPlain(openB) + '   |   Closing: ' + fmtINRPlain(openB + sIn - sOut)
+        );
+      });
+
+      document.getElementById('exportBrsCsvBtn').addEventListener('click', () => {
+        ensureCashBankState();
+        const lines = [['Cleared', 'Date', 'Ref No', 'Mode', 'Particulars', 'Deposit', 'Withdrawal', 'Clearance Date'].join(',')];
+        buildBankRows().forEach(r => {
+          const rec = state.bankRecon[r.id] || {};
+          lines.push([rec.cleared ? 'Yes' : 'No', csvCell(r.date), csvCell(r.refNo), csvCell(r.mode), csvCell(r.desc), r.inAmt.toFixed(2), r.outAmt.toFixed(2), csvCell(rec.clearanceDate || '')].join(','));
+        });
+        downloadFile(lines.join('\n'), 'bank_reconciliation_' + todayDMY().replace(/\//g, '-') + '.csv', 'text/csv;charset=utf-8;');
+      });
+      document.getElementById('exportBrsPdfBtn').addEventListener('click', () => {
+        ensureCashBankState();
+        const all = buildBankRows();
+        const openB = Number(state.cashBank.openingBank) || 0;
+        const bookBal = openB + all.reduce((s, r) => s + r.inAmt - r.outAmt, 0);
+        let uDep = 0, uWit = 0;
+        all.forEach(r => { if (!(state.bankRecon[r.id] && state.bankRecon[r.id].cleared)) { uDep += r.inAmt; uWit += r.outAmt; } });
+        const expBal = bookBal - uDep + uWit;
+        const stmtBal = Number(state.cashBank.statementBalance) || 0;
+        exportSimpleTablePdf('Bank Reconciliation Statement (BRS)', 'bank_reconciliation_' + todayDMY().replace(/\//g, '-') + '.pdf',
+          [{ label: 'Cleared', w: 56, align: 'l' }, { label: 'Date', w: 74, align: 'l' }, { label: 'Ref No', w: 78, align: 'l' }, { label: 'Mode', w: 82, align: 'l' }, { label: 'Particulars', w: 206, align: 'l' }, { label: 'Deposit', w: 94, align: 'r' }, { label: 'Withdrawal', w: 94, align: 'r' }, { label: 'Cleared On', w: 94, align: 'l' }],
+          all.map(r => { const rec = state.bankRecon[r.id] || {}; return [rec.cleared ? 'Yes' : 'Pending', r.date, r.refNo, r.mode, r.desc, r.inAmt ? fmtINRPlain(r.inAmt) : '-', r.outAmt ? fmtINRPlain(r.outAmt) : '-', rec.clearanceDate || '-']; }),
+          ['BRS Summary', '', '', '', 'Book: ' + fmtINRPlain(bookBal), 'Unrec Dep: ' + fmtINRPlain(uDep), 'Unrec Wit: ' + fmtINRPlain(uWit), 'Diff: ' + fmtINRPlain(stmtBal - expBal)],
+          'Book: ' + fmtINRPlain(bookBal) + '  |  Expected Bank: ' + fmtINRPlain(expBal) + '  |  Statement: ' + fmtINRPlain(stmtBal) + '  |  Diff: ' + fmtINRPlain(stmtBal - expBal)
+        );
+      });
+
       // ---------- Init ----------
       initPasswordToggles();
       bindDateInputs();
@@ -6895,6 +8816,11 @@ alter publication supabase_realtime add table public.tb_workspaces;</pre>
       resetSaleForm();
       resetPaymentForm();
       resetReceiveForm();
+      resetDebitNoteForm();
+      resetCreditNoteForm();
+      applyFeatureFlags();
+      fetchFeatureFlags();
+      subscribeFeatureFlags();
       renderAll();
 
       // Check initial session / App Lock state
