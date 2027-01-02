@@ -724,7 +724,7 @@
 
     .line-items-head {
       display: grid;
-      grid-template-columns: 2.2fr 1fr 1fr 1.1fr 40px;
+      grid-template-columns: 2.1fr 0.85fr 0.85fr 1fr 1.05fr 40px;
       gap: 8px;
       padding: 8px 10px;
       background: var(--surface-2);
@@ -737,7 +737,7 @@
 
     .line-item-row {
       display: grid;
-      grid-template-columns: 2.2fr 1fr 1fr 1.1fr 40px;
+      grid-template-columns: 2.1fr 0.85fr 0.85fr 1fr 1.05fr 40px;
       gap: 8px;
       padding: 8px 10px;
       border-bottom: 1px solid var(--border);
@@ -1302,7 +1302,7 @@
       }
       .line-items-head { display: none; }
       .line-item-row {
-        grid-template-columns: 1fr 1fr;
+        grid-template-columns: 1fr 0.85fr 1.15fr;
         gap: 8px;
         padding: 10px;
       }
@@ -2000,6 +2000,7 @@
                 <div class="line-items-head">
                   <div>Item Name</div>
                   <div>Qty</div>
+                  <div>Unit</div>
                   <div>Rate (₹)</div>
                   <div style="text-align:right;">Amount (₹)</div>
                   <div></div>
@@ -2131,6 +2132,7 @@
                 <div class="line-items-head">
                   <div>Item Name (Stock shown)</div>
                   <div>Qty</div>
+                  <div>Unit</div>
                   <div>Rate (₹)</div>
                   <div style="text-align:right;">Amount (₹)</div>
                   <div></div>
@@ -3370,6 +3372,21 @@
               </div>
             </div>
 
+            <div class="format-card" style="margin-top:12px; background:var(--surface-2, #f8fafc); border-style:dashed;">
+              <div class="format-title">
+                <span>Import from Tally (XML)</span>
+                <span class="badge badge-sale">Tally Prime / ERP 9</span>
+              </div>
+              <div class="helper-hint">Upload a Tally <strong>Masters XML</strong> (Parties, Stock Items, Cash/Bank opening balances) or <strong>Day Book / Vouchers XML</strong> (Sales, Purchase, Receipt, Payment, Debit Note, Credit Note, Contra). You can preview all detected records and choose Merge or Replace before importing.</div>
+              <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-top:4px;">
+                <label class="btn btn-primary btn-sm" style="cursor:pointer;">
+                  Choose Tally XML File
+                  <input type="file" id="importTallyXmlInput" accept=".xml,text/xml,application/xml" style="display:none;" />
+                </label>
+                <span class="helper-hint" id="tallyImportHint" style="margin:0;">Export in Tally: <strong>Gateway → Export → Current / Masters → File Format: XML (Data Interchange)</strong></span>
+              </div>
+            </div>
+
             <div style="border-top:1px solid var(--border); padding-top:12px; display:flex; gap:10px; flex-wrap:wrap; align-items:center; justify-content:space-between;">
               <div style="display:flex; gap:10px; flex-wrap:wrap;">
                 <button class="btn btn-outline btn-sm" id="loadSampleBtn">Load Sample Data</button>
@@ -4022,6 +4039,35 @@ alter publication supabase_realtime add table public.tb_workspaces;</pre>
   </div>
 
   <datalist id="itemsDatalist"></datalist>
+  <datalist id="unitsDatalist"><option value="Pcs"></option><option value="Nos"></option><option value="Kg"></option><option value="Gm"></option><option value="Ltr"></option><option value="Ml"></option><option value="Box"></option><option value="Bag"></option><option value="Tin"></option><option value="Roll"></option><option value="Pkt"></option><option value="Set"></option><option value="Pair"></option><option value="Mtr"></option><option value="Ft"></option><option value="Sqft"></option><option value="Dozen"></option><option value="Quintal"></option><option value="Ton"></option></datalist>
+  <div class="modal-backdrop" id="tallyImportModal">
+    <div class="modal" style="max-width:560px;">
+      <div class="modal-header">
+        <div>
+          <h3 class="modal-title">Tally XML Import Preview</h3>
+          <div class="card-subtitle" id="tallyImportFileName">Selected file</div>
+        </div>
+        <button type="button" class="modal-close" data-close-modal="tallyImportModal">&times;</button>
+      </div>
+      <div style="display:grid; gap:12px;">
+        <div id="tallyImportSummary" class="kpi-grid-3" style="gap:8px;"></div>
+        <div id="tallyImportWarning" style="display:none; padding:10px 12px; border-radius:8px; background:#fef3c7; color:#92400e; font-size:13px;"></div>
+        <div class="field">
+          <label for="tallyImportMode">Import Mode</label>
+          <select id="tallyImportMode">
+            <option value="merge">Merge with existing data (recommended — skips duplicates)</option>
+            <option value="replace">Replace current TradeBook data</option>
+          </select>
+        </div>
+        <div class="helper-hint" style="margin:0;">After importing, TradeBook saves locally and syncs automatically to Supabase when signed in.</div>
+      </div>
+      <div class="modal-footer" style="display:flex; gap:10px; justify-content:flex-end; margin-top:14px;">
+        <button type="button" class="btn btn-outline btn-sm" data-close-modal="tallyImportModal">Cancel</button>
+        <button type="button" class="btn btn-primary btn-sm" id="tallyImportConfirmBtn">Confirm Import</button>
+      </div>
+    </div>
+  </div>
+
   <div class="toast-container" id="toastContainer"></div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1/dist/umd/supabase.min.js"></script>
@@ -5124,7 +5170,7 @@ alter publication supabase_realtime add table public.tb_workspaces;</pre>
         const container = document.getElementById(containerId);
         const row = document.createElement('div');
         row.className = 'line-item-row';
-        const data = initial || { item: '', qty: '', rate: '' };
+        const data = initial || { item: '', qty: '', unit: '', rate: '' };
 
         row.innerHTML = `
           <div class="li-item">
@@ -5132,6 +5178,7 @@ alter publication supabase_realtime add table public.tb_workspaces;</pre>
             <div class="helper-hint li-stock" style="margin-top:2px; ${kind === 'sale' ? '' : 'display:none;'}"></div>
           </div>
           <div><input type="number" class="input li-qty" min="0.01" step="0.01" placeholder="Qty" value="${esc(data.qty)}" required /></div>
+          <div><input type="text" class="input li-unit" list="unitsDatalist" placeholder="Unit" value="${esc(data.unit || '')}" /></div>
           <div><input type="number" class="input li-rate" min="0" step="0.01" placeholder="Rate ₹" value="${esc(data.rate)}" required /></div>
           <div class="li-amt-wrap" style="text-align:right;"><span class="line-amt">₹0.00</span></div>
           <div style="text-align:right;">
@@ -5141,6 +5188,7 @@ alter publication supabase_realtime add table public.tb_workspaces;</pre>
 
         const nameInp = row.querySelector('.li-name');
         const qtyInp = row.querySelector('.li-qty');
+        const unitInp = row.querySelector('.li-unit');
         const rateInp = row.querySelector('.li-rate');
         const amtEl = row.querySelector('.line-amt');
         const stockEl = row.querySelector('.li-stock');
@@ -5155,10 +5203,11 @@ alter publication supabase_realtime add table public.tb_workspaces;</pre>
           if (!nm) { stockEl.textContent = ''; stockEl.style.display = 'none'; return; }
           const meta = getItemMeta(nm);
           const hsnTxt = meta && meta.hsn ? 'HSN: ' + meta.hsn : '';
+          const unitTxt = (unitInp.value.trim() || (meta && meta.unit ? meta.unit : ''));
           if (kind === 'sale') {
             const av = getAvailableStockForItem(nm);
             stockEl.style.display = 'block';
-            stockEl.textContent = (hsnTxt ? hsnTxt + ' • ' : '') + 'Available stock: ' + fmtQty(av);
+            stockEl.textContent = (hsnTxt ? hsnTxt + ' • ' : '') + 'Available stock: ' + fmtQty(av) + (unitTxt ? ' ' + unitTxt : '');
             stockEl.style.color = av <= 0 ? 'var(--danger)' : 'var(--sale)';
           } else if (hsnTxt) {
             stockEl.style.display = 'block';
@@ -5166,6 +5215,9 @@ alter publication supabase_realtime add table public.tb_workspaces;</pre>
             stockEl.style.color = 'var(--text-soft)';
           } else {
             stockEl.style.display = 'none';
+          }
+          if (meta && meta.unit && !unitInp.value) {
+            unitInp.value = meta.unit;
           }
           if (meta && meta.defaultRate && !rateInp.value) {
             rateInp.value = meta.defaultRate;
@@ -5198,8 +5250,9 @@ alter publication supabase_realtime add table public.tb_workspaces;</pre>
         rows.forEach(r => {
           const item = r.querySelector('.li-name').value.trim();
           const qty = Number(r.querySelector('.li-qty').value) || 0;
+          const unit = r.querySelector('.li-unit') ? r.querySelector('.li-unit').value.trim() : '';
           const rate = Number(r.querySelector('.li-rate').value) || 0;
-          if (item && qty > 0) items.push({ item, qty, rate });
+          if (item && qty > 0) items.push({ item, qty, unit, rate });
         });
         return items;
       }
@@ -8807,6 +8860,434 @@ alter publication supabase_realtime add table public.tb_workspaces;</pre>
           ['BRS Summary', '', '', '', 'Book: ' + fmtINRPlain(bookBal), 'Unrec Dep: ' + fmtINRPlain(uDep), 'Unrec Wit: ' + fmtINRPlain(uWit), 'Diff: ' + fmtINRPlain(stmtBal - expBal)],
           'Book: ' + fmtINRPlain(bookBal) + '  |  Expected Bank: ' + fmtINRPlain(expBal) + '  |  Statement: ' + fmtINRPlain(stmtBal) + '  |  Diff: ' + fmtINRPlain(stmtBal - expBal)
         );
+      });
+
+      // ---------- Tally XML Import ----------
+      let pendingTallyImport = null;
+
+      function sanitizeTallyXml(raw) {
+        return String(raw || '')
+          .replace(/^\uFEFF/, '')
+          .replace(/&#(?:0?[0-8]|1[124-9]|2[0-9]|3[01]);/g, '')
+          .replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g, '');
+      }
+
+      function tallyTagText(node, tag) {
+        if (!node) return '';
+        const el = node.getElementsByTagName(tag)[0];
+        return el ? (el.textContent || '').trim() : '';
+      }
+
+      function tallyDateToDMY(str) {
+        const clean = String(str || '').replace(/\D/g, '');
+        if (clean.length === 8) {
+          return clean.slice(6, 8) + '/' + clean.slice(4, 6) + '/' + clean.slice(0, 4);
+        }
+        if (dmyToISO(str)) return str.trim();
+        return todayDMY();
+      }
+
+      function parseTallyNum(str) {
+        if (!str) return 0;
+        const m = String(str).replace(/,/g, '').match(/-?\d+(?:\.\d+)?/);
+        return m ? parseFloat(m[0]) : 0;
+      }
+
+      function parseTallyUnit(str) {
+        const m = String(str || '').trim().match(/[\d.,-]+\s*([A-Za-z][A-Za-z0-9._-]*)/);
+        return m ? m[1] : '';
+      }
+
+      function snapGstRate(rawPct) {
+        if (!rawPct || rawPct <= 0) return 0;
+        const slabs = [0, 5, 12, 18, 28];
+        let best = 0, bestDiff = Infinity;
+        for (const s of slabs) {
+          const d = Math.abs(rawPct - s);
+          if (d < bestDiff) { bestDiff = d; best = s; }
+        }
+        return bestDiff <= 2.5 ? best : Math.round(rawPct * 100) / 100;
+      }
+
+      function detectTallyMode(ledgerEntries) {
+        let mode = 'Cash';
+        for (const le of ledgerEntries) {
+          const ln = tallyTagText(le, 'LEDGERNAME').toLowerCase();
+          const txType = tallyTagText(le, 'TRANSACTIONTYPE').toLowerCase();
+          if (txType.includes('upi') || ln.includes('upi') || ln.includes('gpay') || ln.includes('phonepe') || ln.includes('paytm')) return 'UPI';
+          if (txType.includes('cheque') || txType.includes('chq')) return 'Cheque';
+          if (txType.includes('e-fund') || txType.includes('neft') || txType.includes('rtgs') || txType.includes('imps') || txType.includes('transfer')) mode = 'Bank Transfer';
+          else if (ln.includes('bank') || ln.includes('sbi') || ln.includes('hdfc') || ln.includes('icici') || ln.includes('axis') || ln.includes('pnb') || ln.includes('kotak') || ln.includes('bob')) {
+            if (mode === 'Cash') mode = 'Bank Transfer';
+          }
+        }
+        return mode;
+      }
+
+      function parseTallyXml(rawText) {
+        const cleaned = sanitizeTallyXml(rawText);
+        const parser = new DOMParser();
+        const doc = parser.parseFromString(cleaned, 'text/xml');
+        if (doc.getElementsByTagName('parsererror').length > 0) {
+          throw new Error('Invalid XML file. Please export using Tally XML (Data Interchange) format.');
+        }
+
+        const out = {
+          items: [],
+          parties: [],
+          purchases: [],
+          sales: [],
+          payments: [],
+          receives: [],
+          debitNotes: [],
+          creditNotes: [],
+          cashBankEntries: [],
+          openingCash: null,
+          openingBank: null,
+          bankName: ''
+        };
+
+        // 1) Parse Masters: LEDGER
+        const ledgers = doc.getElementsByTagName('LEDGER');
+        for (let i = 0; i < ledgers.length; i++) {
+          const el = ledgers[i];
+          const name = (el.getAttribute('NAME') || tallyTagText(el, 'NAME')).trim();
+          if (!name) continue;
+          const parent = tallyTagText(el, 'PARENT').toLowerCase();
+          const opBal = Math.abs(parseTallyNum(tallyTagText(el, 'OPENINGBALANCE')));
+
+          if (parent.includes('cash-in-hand') || parent === 'cash') {
+            if (opBal > 0) out.openingCash = (out.openingCash || 0) + opBal;
+            continue;
+          }
+          if (parent.includes('bank account') || parent.includes('bank od') || parent.includes('bank occ')) {
+            if (opBal > 0) out.openingBank = (out.openingBank || 0) + opBal;
+            if (!out.bankName) out.bankName = name;
+            continue;
+          }
+
+          let group = '';
+          if (parent.includes('sundry debtor')) group = 'Customer';
+          else if (parent.includes('sundry creditor')) group = 'Supplier';
+          if (!group) continue;
+
+          const addrLines = [];
+          const addrNodes = el.getElementsByTagName('ADDRESS');
+          for (let j = 0; j < addrNodes.length; j++) {
+            const t = (addrNodes[j].textContent || '').trim();
+            if (t) addrLines.push(t);
+          }
+
+          out.parties.push({
+            id: uid(group === 'Customer' ? 'cus' : 'sup'),
+            name,
+            group,
+            gstin: tallyTagText(el, 'PARTYGSTIN') || tallyTagText(el, 'GSTREGISTRATIONNUMBER'),
+            phone: tallyTagText(el, 'LEDGERMOBILE') || tallyTagText(el, 'LEDGERPHONE'),
+            address: addrLines.join(', '),
+            openingBalance: opBal
+          });
+        }
+
+        // 2) Parse Masters: STOCKITEM
+        const stockNodes = doc.getElementsByTagName('STOCKITEM');
+        for (let i = 0; i < stockNodes.length; i++) {
+          const el = stockNodes[i];
+          const name = (el.getAttribute('NAME') || tallyTagText(el, 'NAME')).trim();
+          if (!name) continue;
+          const unit = tallyTagText(el, 'BASEUNITS') || 'Pcs';
+          const hsn = tallyTagText(el, 'HSNCODE');
+          const rate = Math.abs(parseTallyNum(tallyTagText(el, 'OPENINGRATE') || tallyTagText(el, 'STANDARDPRICE')));
+          out.items.push({
+            id: uid('itm'),
+            name,
+            hsn,
+            unit,
+            defaultRate: rate
+          });
+        }
+
+        // 3) Parse Vouchers (Day Book / Transactions)
+        const vouchers = doc.getElementsByTagName('VOUCHER');
+        for (let i = 0; i < vouchers.length; i++) {
+          const v = vouchers[i];
+          const isCancelled = (tallyTagText(v, 'ISCANCELLED') || '').toLowerCase() === 'yes';
+          if (isCancelled) continue;
+
+          const rawType = (v.getAttribute('VCHTYPE') || tallyTagText(v, 'VOUCHERTYPENAME') || '').trim();
+          const vType = rawType.toLowerCase();
+          const date = tallyDateToDMY(tallyTagText(v, 'DATE'));
+          const refNo = tallyTagText(v, 'VOUCHERNUMBER') || tallyTagText(v, 'REFERENCE') || '';
+          const partyName = (tallyTagText(v, 'PARTYLEDGERNAME') || tallyTagText(v, 'PARTYNAME') || '').trim();
+          const notes = tallyTagText(v, 'NARRATION');
+
+          let invNodes = v.getElementsByTagName('ALLINVENTORYENTRIES.LIST');
+          if (!invNodes.length) invNodes = v.getElementsByTagName('INVENTORYENTRIES.LIST');
+
+          let ledNodes = v.getElementsByTagName('ALLLEDGERENTRIES.LIST');
+          if (!ledNodes.length) ledNodes = v.getElementsByTagName('LEDGERENTRIES.LIST');
+
+          const invItems = [];
+          let invSubtotal = 0;
+          for (let j = 0; j < invNodes.length; j++) {
+            const inv = invNodes[j];
+            const itemName = tallyTagText(inv, 'STOCKITEMNAME');
+            if (!itemName) continue;
+            const rawQty = tallyTagText(inv, 'BILLEDQTY') || tallyTagText(inv, 'ACTUALQTY');
+            const qty = Math.abs(parseTallyNum(rawQty)) || 1;
+            const rateVal = Math.abs(parseTallyNum(tallyTagText(inv, 'RATE')));
+            const amtVal = Math.abs(parseTallyNum(tallyTagText(inv, 'AMOUNT')));
+            const rate = rateVal > 0 ? rateVal : (amtVal > 0 && qty > 0 ? amtVal / qty : 0);
+            const disc = Math.abs(parseTallyNum(tallyTagText(inv, 'DISCOUNT')));
+            const u = parseTallyUnit(rawQty);
+            invItems.push({ item: itemName, qty, unit: u || '', rate: Math.round(rate * 100) / 100, discountPct: disc });
+            invSubtotal += amtVal > 0 ? amtVal : qty * rate;
+            if (!out.items.some(x => x.name.toLowerCase() === itemName.toLowerCase())) {
+              out.items.push({ id: uid('itm'), name: itemName, hsn: '', unit: u || 'Pcs', defaultRate: Math.round(rate * 100) / 100 });
+            }
+          }
+
+          let cgst = 0, sgst = 0, igst = 0, partyAmt = 0, maxLedAmt = 0;
+          const ledList = [];
+          for (let j = 0; j < ledNodes.length; j++) {
+            const le = ledNodes[j];
+            ledList.push(le);
+            const ln = tallyTagText(le, 'LEDGERNAME').toLowerCase();
+            const rawAmt = parseTallyNum(tallyTagText(le, 'AMOUNT'));
+            const absAmt = Math.abs(rawAmt);
+            if (absAmt > maxLedAmt) maxLedAmt = absAmt;
+            if (ln.includes('cgst')) cgst += absAmt;
+            else if (ln.includes('sgst') || ln.includes('utgst')) sgst += absAmt;
+            else if (ln.includes('igst')) igst += absAmt;
+            else if (partyName && ln === partyName.toLowerCase()) partyAmt += absAmt;
+          }
+
+          const totalTax = cgst + sgst + igst;
+          let taxType = 'NONE';
+          let taxRate = 0;
+          if (igst > 0) taxType = 'IGST';
+          else if (cgst > 0 || sgst > 0) taxType = 'CGST_SGST';
+          const baseForTax = invSubtotal > 0 ? invSubtotal : Math.max(0, (partyAmt || maxLedAmt) - totalTax);
+          if (totalTax > 0 && baseForTax > 0) {
+            taxRate = snapGstRate((totalTax / baseForTax) * 100);
+          }
+
+          const mode = detectTallyMode(ledList);
+          const vAmt = partyAmt > 0 ? partyAmt : (invSubtotal > 0 ? invSubtotal + totalTax : maxLedAmt);
+
+          if (vType.includes('purchase') && !vType.includes('order')) {
+            out.purchases.push({
+              id: uid('pur'), date, refNo, partyName: partyName || 'Tally Supplier',
+              items: invItems.length ? invItems : [{ item: notes || 'Purchase Entry', qty: 1, rate: Math.round(baseForTax * 100) / 100 }],
+              taxType, taxRate, discountType: 'flat', discountVal: 0, notes
+            });
+          } else if ((vType.includes('sales') || vType.includes('sale')) && !vType.includes('order')) {
+            out.sales.push({
+              id: uid('sal'), date, refNo, partyName: partyName || 'Tally Customer',
+              items: invItems.length ? invItems : [{ item: notes || 'Sales Entry', qty: 1, rate: Math.round(baseForTax * 100) / 100 }],
+              taxType, taxRate, discountType: 'flat', discountVal: 0, notes
+            });
+          } else if (vType.includes('payment')) {
+            if (vAmt > 0) out.payments.push({ id: uid('pay'), date, refNo, partyName: partyName || 'Tally Supplier', amount: Math.round(vAmt * 100) / 100, mode, notes });
+          } else if (vType.includes('receipt')) {
+            if (vAmt > 0) out.receives.push({ id: uid('rcv'), date, refNo, partyName: partyName || 'Tally Customer', amount: Math.round(vAmt * 100) / 100, mode, notes });
+          } else if (vType.includes('debit note')) {
+            if (baseForTax > 0) out.debitNotes.push({ id: uid('dn'), date, refNo, partyName: partyName || 'Tally Supplier', origRef: '', reason: 'Tally Import', amount: Math.round(baseForTax * 100) / 100, taxType, taxRate, notes });
+          } else if (vType.includes('credit note')) {
+            if (baseForTax > 0) out.creditNotes.push({ id: uid('cn'), date, refNo, partyName: partyName || 'Tally Customer', origRef: '', reason: 'Tally Import', amount: Math.round(baseForTax * 100) / 100, taxType, taxRate, notes });
+          } else if (vType.includes('contra')) {
+            let cashDelta = 0;
+            for (const le of ledList) {
+              const ln = tallyTagText(le, 'LEDGERNAME').toLowerCase();
+              const amt = parseTallyNum(tallyTagText(le, 'AMOUNT'));
+              if (ln === 'cash' || ln.includes('cash-in-hand')) cashDelta += amt;
+            }
+            const cType = cashDelta < 0 ? 'CONTRA_WITHDRAW' : 'CONTRA_DEPOSIT';
+            if (vAmt > 0) {
+              out.cashBankEntries.push({
+                id: uid('cb'), book: 'bank', date, type: cType,
+                amount: Math.round(vAmt * 100) / 100,
+                refNo: refNo || 'CONTRA', notes: notes || 'Imported from Tally Contra'
+              });
+            }
+          }
+        }
+
+        return out;
+      }
+
+      function renderTallyPreview(parsed, fileName) {
+        document.getElementById('tallyImportFileName').textContent = fileName || 'Tally XML';
+        const custCount = parsed.parties.filter(p => p.group === 'Customer').length;
+        const supCount = parsed.parties.filter(p => p.group === 'Supplier').length;
+        const cards = [
+          ['Customers', custCount],
+          ['Suppliers', supCount],
+          ['Stock Items', parsed.items.length],
+          ['Purchases', parsed.purchases.length],
+          ['Sales', parsed.sales.length],
+          ['Payments', parsed.payments.length],
+          ['Receives', parsed.receives.length],
+          ['Debit Notes', parsed.debitNotes.length],
+          ['Credit Notes', parsed.creditNotes.length],
+          ['Contra Entries', parsed.cashBankEntries.length]
+        ];
+        document.getElementById('tallyImportSummary').innerHTML = cards.map(([lbl, cnt]) =>
+          `<div style="background:var(--surface-2, #f8fafc); border:1px solid var(--border); border-radius:8px; padding:8px 10px;">
+            <div style="font-size:11px; color:var(--muted);">${lbl}</div>
+            <div style="font-size:18px; font-weight:700;">${cnt}</div>
+          </div>`
+        ).join('');
+
+        const total = cards.reduce((s, x) => s + x[1], 0) + (parsed.openingCash ? 1 : 0) + (parsed.openingBank ? 1 : 0);
+        const warnEl = document.getElementById('tallyImportWarning');
+        const btn = document.getElementById('tallyImportConfirmBtn');
+        if (total === 0) {
+          warnEl.style.display = 'block';
+          warnEl.textContent = 'No supported Tally Masters or Vouchers were found in this XML file. Make sure you exported Masters or Day Book in XML (Data Interchange) format.';
+          btn.disabled = true;
+        } else {
+          warnEl.style.display = 'none';
+          btn.disabled = false;
+        }
+      }
+
+      function applyTallyImport(parsed, mode) {
+        if (mode === 'replace') {
+          state.items = [];
+          state.parties = [];
+          state.purchases = [];
+          state.sales = [];
+          state.payments = [];
+          state.receives = [];
+          state.debitNotes = [];
+          state.creditNotes = [];
+          state.cashBankEntries = [];
+        }
+        if (!Array.isArray(state.debitNotes)) state.debitNotes = [];
+        if (!Array.isArray(state.creditNotes)) state.creditNotes = [];
+        if (!Array.isArray(state.cashBankEntries)) state.cashBankEntries = [];
+        if (!state.cashBank || typeof state.cashBank !== 'object') state.cashBank = { openingCash: 0, openingBank: 0, bankName: '', statementBalance: 0, asOfDate: '' };
+
+        let added = 0;
+
+        const findOrCreateParty = (name, defaultGroup) => {
+          const clean = String(name || '').trim();
+          const key = clean.toLowerCase();
+          let existing = state.parties.find(p => (p.name || '').trim().toLowerCase() === key);
+          if (!existing) {
+            existing = { id: uid(defaultGroup === 'Customer' ? 'cus' : 'sup'), name: clean, group: defaultGroup, phone: '', address: '', gstin: '', openingBalance: 0 };
+            state.parties.push(existing);
+            added++;
+          }
+          return existing.id;
+        };
+
+        // Parties
+        parsed.parties.forEach(p => {
+          const exists = state.parties.some(x => (x.name || '').trim().toLowerCase() === p.name.trim().toLowerCase());
+          if (!exists) { state.parties.push(p); added++; }
+        });
+
+        // Stock Items
+        parsed.items.forEach(it => {
+          const exists = state.items.some(x => (x.name || '').trim().toLowerCase() === it.name.trim().toLowerCase());
+          if (!exists) { state.items.push(it); added++; }
+        });
+
+        // Opening Cash/Bank
+        if (parsed.openingCash !== null) state.cashBank.openingCash = parsed.openingCash;
+        if (parsed.openingBank !== null) state.cashBank.openingBank = parsed.openingBank;
+        if (parsed.bankName && !state.cashBank.bankName) state.cashBank.bankName = parsed.bankName;
+
+        const hasDup = (arr, refNo, date, partyId) => {
+          if (refNo && arr.some(x => x.refNo && x.refNo === refNo && x.date === date)) return true;
+          return arr.some(x => x.date === date && x.partyId === partyId && refNo && x.refNo === refNo);
+        };
+
+        parsed.purchases.forEach(x => {
+          const partyId = findOrCreateParty(x.partyName, 'Supplier');
+          const refNo = x.refNo || nextRef('PUR', state.purchases);
+          if (mode === 'merge' && x.refNo && hasDup(state.purchases, x.refNo, x.date, partyId)) return;
+          state.purchases.push({ id: uid('pur'), date: x.date, refNo, partyId, items: x.items, taxType: x.taxType, taxRate: x.taxRate, discountType: x.discountType || 'flat', discountVal: x.discountVal || 0, notes: x.notes });
+          added++;
+        });
+
+        parsed.sales.forEach(x => {
+          const partyId = findOrCreateParty(x.partyName, 'Customer');
+          const refNo = x.refNo || nextRef('SAL', state.sales);
+          if (mode === 'merge' && x.refNo && hasDup(state.sales, x.refNo, x.date, partyId)) return;
+          state.sales.push({ id: uid('sal'), date: x.date, refNo, partyId, items: x.items, taxType: x.taxType, taxRate: x.taxRate, discountType: x.discountType || 'flat', discountVal: x.discountVal || 0, notes: x.notes });
+          added++;
+        });
+
+        parsed.payments.forEach(x => {
+          const partyId = findOrCreateParty(x.partyName, 'Supplier');
+          const refNo = x.refNo || nextRef('PAY', state.payments);
+          if (mode === 'merge' && x.refNo && hasDup(state.payments, x.refNo, x.date, partyId)) return;
+          state.payments.push({ id: uid('pay'), date: x.date, refNo, partyId, amount: x.amount, mode: x.mode, notes: x.notes });
+          added++;
+        });
+
+        parsed.receives.forEach(x => {
+          const partyId = findOrCreateParty(x.partyName, 'Customer');
+          const refNo = x.refNo || nextRef('RCV', state.receives);
+          if (mode === 'merge' && x.refNo && hasDup(state.receives, x.refNo, x.date, partyId)) return;
+          state.receives.push({ id: uid('rcv'), date: x.date, refNo, partyId, amount: x.amount, mode: x.mode, notes: x.notes });
+          added++;
+        });
+
+        parsed.debitNotes.forEach(x => {
+          const partyId = findOrCreateParty(x.partyName, 'Supplier');
+          const refNo = x.refNo || nextRef('DN', state.debitNotes);
+          if (mode === 'merge' && x.refNo && hasDup(state.debitNotes, x.refNo, x.date, partyId)) return;
+          state.debitNotes.push({ id: uid('dn'), date: x.date, refNo, partyId, origRef: x.origRef, reason: x.reason, amount: x.amount, taxType: x.taxType, taxRate: x.taxRate, notes: x.notes });
+          added++;
+        });
+
+        parsed.creditNotes.forEach(x => {
+          const partyId = findOrCreateParty(x.partyName, 'Customer');
+          const refNo = x.refNo || nextRef('CN', state.creditNotes);
+          if (mode === 'merge' && x.refNo && hasDup(state.creditNotes, x.refNo, x.date, partyId)) return;
+          state.creditNotes.push({ id: uid('cn'), date: x.date, refNo, partyId, origRef: x.origRef, reason: x.reason, amount: x.amount, taxType: x.taxType, taxRate: x.taxRate, notes: x.notes });
+          added++;
+        });
+
+        parsed.cashBankEntries.forEach(x => {
+          if (mode === 'merge' && state.cashBankEntries.some(e => e.date === x.date && e.refNo === x.refNo && e.amount === x.amount && e.type === x.type)) return;
+          state.cashBankEntries.push(x);
+          added++;
+        });
+
+        saveState();
+        renderAll();
+        closeModal('tallyImportModal');
+        pendingTallyImport = null;
+        toast('Tally XML imported — ' + added + ' record(s) added.', 'success');
+      }
+
+      document.getElementById('importTallyXmlInput').addEventListener('change', e => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = parseTallyXml(String(reader.result || ''));
+            pendingTallyImport = parsed;
+            renderTallyPreview(parsed, file.name);
+            openModal('tallyImportModal');
+          } catch (err) {
+            toast(err.message || 'Could not parse Tally XML file.', 'error');
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+      });
+
+      document.getElementById('tallyImportConfirmBtn').addEventListener('click', () => {
+        if (!pendingTallyImport) return;
+        const mode = document.getElementById('tallyImportMode').value || 'merge';
+        applyTallyImport(pendingTallyImport, mode);
       });
 
       // ---------- Init ----------
